@@ -1,44 +1,39 @@
-import { useState } from 'react'
-
 export default function Login({ role, description, identityLabel = 'Email address', identityType = 'email' }) {
-	const [submitted, setSubmitted] = useState(false)
-
-	function handleSubmit(event) {
-		event.preventDefault()
-		setSubmitted(true)
-	}
+	const formId = role.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
 	return (
-		<div className="login-form-wrap">
-			<p className="eyebrow">WELCOME BACK</p>
-			<h2>{role}</h2>
-			<p className="form-description">{description}</p>
-			<form className="stakeholder-form" onSubmit={handleSubmit}>
-				<label>
-					{identityLabel}
-					<input
-						type={identityType}
-						name="identity"
-						autoComplete={identityType === 'email' ? 'username' : 'off'}
-						placeholder={identityType === 'email' ? 'name@company.com' : `Enter your ${identityLabel.toLowerCase()}`}
-						required
-					/>
-				</label>
-				<label>
-					Password
-					<input type="password" name="password" autoComplete="current-password" placeholder="Enter your password" required />
-				</label>
-				<div className="form-options">
-					<label className="remember-option">
-						<input type="checkbox" name="remember" />
-						<span>Remember me</span>
-					</label>
-					<button className="text-button" type="button">Forgot password?</button>
+		<div className="card h-100 shadow-sm border-0">
+			<div className="card-body p-4">
+				<h2 className="text-center fw-bold mb-2" style={{ color: '#0f3d33' }}>{role}</h2>
+				<p className="text-center text-secondary mb-4">{description}</p>
+				<div>
+					<div className="mb-3">
+						<label htmlFor={`${formId}-identity`} className="form-label">{identityLabel}</label>
+						<input
+							className="form-control form-control-lg"
+							id={`${formId}-identity`}
+							type={identityType}
+							placeholder={identityType === 'email' ? 'name@company.com' : `Enter your ${identityLabel}`}
+						/>
+					</div>
+					<div className="mb-3">
+						<label htmlFor={`${formId}-password`} className="form-label">Password</label>
+						<input
+							className="form-control form-control-lg"
+							id={`${formId}-password`}
+							type="password"
+							placeholder="Enter your password"
+						/>
+					</div>
+					<button
+						type="button"
+						className="btn btn-lg w-100"
+						style={{ backgroundColor: '#0f3d33', borderColor: '#0f3d33', color: '#c9a24b' }}
+					>
+						Login
+					</button>
 				</div>
-				<button className="login-submit" type="submit">Sign in <span aria-hidden="true">&#8594;</span></button>
-				{submitted && <p className="demo-message" role="status">Demo form only. Authentication is not connected.</p>}
-			</form>
-			<p className="form-help">Need access? <a href="mailto:access@threadline.example">Contact your workspace administrator</a></p>
+			</div>
 		</div>
 	)
 }
