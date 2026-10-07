@@ -1,25 +1,33 @@
-import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
-export default function Navbar({ onPortal }) {
-  const [open, setOpen] = useState(false)
-  const links = [
-    ['Collections', '#collections'],
-    ['Design Studio', '#studio'],
-    ['How it works', '#how'],
-  ]
+const loginLinks = [
+  ['Admin', '/login/admin'],
+  ['Customer', '/login/user'],
+  ['Store manager', '/login/store-manager'],
+  ['Order manager', '/login/order-manager'],
+  ['Inventory manager', '/login/inventory-manager'],
+  ['Staff manager', '/login/staff-manager'],
+  ['Support agent', '/login/support'],
+  ['Worker', '/login/worker'],
+  ['Rider', '/login/rider'],
+]
+
+export default function Navbar() {
   return (
     <header className="navbar">
       <div className="container nav-inner">
-        <a className="brand" href="#top">Your Designs</a>
-        <button className="nav-toggle" onClick={() => setOpen(!open)} aria-label="Menu">
-          {open ? '\u2715' : '\u2630'}
-        </button>
-        <nav className={open ? 'nav-links open' : 'nav-links'}>
-          {links.map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
-          ))}
-          <button className="nav-workspace" onClick={() => { setOpen(false); onPortal() }}>Workspace</button>
-          <a className="btn btn-gold" href="#studio" onClick={() => setOpen(false)}>Start designing</a>
+        <Link className="brand" to="/">Your Designs</Link>
+        <nav className="nav-links">
+          <Link to="/#collections">Collections</Link>
+          <Link to="/#how">How it works</Link>
+          <details className="forms-menu">
+            <summary>Login forms</summary>
+            <div className="forms-list">
+              {loginLinks.map(([label, path]) => (
+                <Link key={path} to={path}>{label}</Link>
+              ))}
+            </div>
+          </details>
         </nav>
       </div>
     </header>
