@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 
 const forms = [
   ['Admin', '/login/admin'],
-  ['Customer', '/login/user'],
   ['Store manager', '/login/store-manager'],
   ['Order manager', '/login/order-manager'],
   ['Inventory manager', '/login/inventory-manager'],
@@ -21,8 +20,8 @@ export default function AdminSite() {
       </header>
       <section className="admin-heading container">
         <p className="eyebrow">Administration</p>
-        <h1 className="section-title">Available forms</h1>
-        <p className="section-copy">Choose a form to open its sign-in page.</p>
+        <h1 className="section-title">Admin dashboard</h1>
+        <p className="section-copy">Choose a team workspace to open its secure sign-in form.</p>
       </section>
       <nav className="container admin-forms" aria-label="Available forms">
         {forms.map(([label, path]) => (

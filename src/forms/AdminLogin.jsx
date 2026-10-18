@@ -12,6 +12,8 @@ export default function AdminLogin() {
         <h1>Admin sign in</h1>
         <p>Sign in to manage platform operations and access reports.</p>
         <form onSubmit={(event) => event.preventDefault()}>
+          <label htmlFor="admin-id">Admin ID</label>
+          <input id="admin-id" type="text" placeholder="Enter your admin ID" required />
           <label htmlFor="admin-email">Admin email</label>
           <input id="admin-email" type="email" placeholder="name@example.com" required />
           <label htmlFor="admin-password">Password</label>

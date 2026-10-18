@@ -78,6 +78,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/customer" element={<UserLogin />} />
       <Route path="/admin" element={<AdminSite />} />
       <Route path="/login/admin" element={<AdminLogin />} />
       <Route path="/login/user" element={<UserLogin />} />

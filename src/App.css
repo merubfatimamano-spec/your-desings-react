@@ -408,16 +408,48 @@ h3,
 .admin-page {
   min-height: calc(100vh - 72px);
   padding-bottom: 64px;
-  background: var(--mist);
+  background:
+    radial-gradient(circle at 85% 10%, #eadfbd 0, transparent 27%),
+    linear-gradient(145deg, #f8f6f0, #f0f3ef 65%, #e8efeb);
 }
 
 .admin-heading {
   padding-top: 56px;
-  padding-bottom: 28px;
+  padding-bottom: 12px;
+}
+
+.admin-heading .section-title {
+  font-size: clamp(42px, 6vw, 56px);
+}
+
+.customer-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 20px 0 24px;
+  padding: 5px;
+  border-radius: 6px;
+  background: #f2f3ef;
+}
+
+.customer-auth-tab {
+  min-height: 40px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--emerald);
+  font: inherit;
+  cursor: pointer;
+}
+
+.customer-auth-tab.active {
+  background: var(--emerald);
+  color: #fff;
 }
 
 .admin-form-link:hover {
   color: var(--gold);
+  transform: translateY(-2px);
 }
 
 .admin-forms {
@@ -433,13 +465,19 @@ h3,
   align-items: center;
   justify-content: space-between;
   padding: 18px 20px;
-  border: 1px solid #e3dfd8;
-  border-radius: 6px;
+  border: 1px solid #e2e4dc;
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
   background: #fff;
   color: var(--emerald);
   font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 5px 16px #1b1b220a;
+  box-shadow: 0 8px 20px #183d3210;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-form-link:hover {
+  box-shadow: 0 12px 24px #183d321c;
 }
 
 @media (max-width: 700px) {

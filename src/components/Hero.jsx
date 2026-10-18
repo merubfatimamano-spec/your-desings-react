@@ -15,7 +15,6 @@ export default function Hero() {
           worker who will make it. Bridal, groom, eastern, western and more.
         </p>
         <div className="hero-actions">
-          <Link to="/login/user" className="btn btn-ruby">Start designing</Link>
           <Link to="/#collections" className="btn btn-outline">Browse collections</Link>
         </div>
       </div>

@@ -12,8 +12,8 @@ export default function WorkerLogin() {
         <h1>Worker sign in</h1>
         <p>View your assignments, work orders, and schedule.</p>
         <form onSubmit={(event) => event.preventDefault()}>
-          <label htmlFor="worker-id">Worker ID</label>
-          <input id="worker-id" type="text" placeholder="Enter your worker ID" required />
+          <label htmlFor="worker-email">Work email</label>
+          <input id="worker-email" type="email" autoComplete="email" placeholder="name@example.com" required />
           <label htmlFor="worker-password">Password</label>
           <input id="worker-password" type="password" placeholder="Enter your password" required />
           <button className="login-submit" type="submit">Login</button>

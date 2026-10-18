@@ -8,6 +8,7 @@ export default function Navbar() {
         <nav className="nav-links">
           <Link to="/#collections">Collections</Link>
           <Link to="/#how">How it works</Link>
+          <Link to="/customer">Customer</Link>
           <Link to="/admin">Admin</Link>
         </nav>
       </div>
