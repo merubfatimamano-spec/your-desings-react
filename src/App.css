@@ -353,6 +353,95 @@ h3,
   box-shadow: 0 12px 36px #1b1b2214;
 }
 
+.add-product-page {
+  min-height: 100vh;
+  padding-bottom: 48px;
+  background:
+    radial-gradient(circle at 85% 10%, #eadfbd 0, transparent 27%),
+    linear-gradient(145deg, #f8f6f0, #f0f3ef 65%, #e8efeb);
+}
+
+.product-form-card {
+  width: min(560px, calc(100% - 32px));
+  margin: 48px auto 0;
+  padding: 38px;
+  border-top: 5px solid var(--gold);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 12px 36px #1b1b2214;
+}
+
+.product-form-card h1 {
+  margin: 0 0 8px;
+  color: var(--emerald);
+  font-size: 42px;
+}
+
+.product-form-copy {
+  margin: 0 0 24px;
+  color: #62646a;
+  line-height: 1.6;
+}
+
+.product-form-card form {
+  display: grid;
+  gap: 18px;
+}
+
+.product-field {
+  display: grid;
+  gap: 7px;
+}
+
+.product-field label {
+  color: var(--emerald);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.product-field input,
+.product-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #c9cec9;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.product-field textarea {
+  resize: vertical;
+}
+
+.product-field input:focus,
+.product-field textarea:focus {
+  outline: 2px solid var(--gold);
+}
+
+.product-field input[aria-invalid='true'],
+.product-field textarea[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.form-error {
+  color: #b42318;
+  font-size: 14px;
+}
+
+.product-submit {
+  min-height: 46px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--emerald);
+  color: var(--gold);
+  font: inherit;
+  cursor: pointer;
+}
+
+.product-submit:hover {
+  background: #092d25;
+}
+
 .login-card h1 {
   margin: 0 0 8px;
   color: var(--emerald);
@@ -515,6 +604,11 @@ h3,
 
   .login-card {
     margin-top: 40px;
+    padding: 28px 22px;
+  }
+
+  .product-form-card {
+    margin-top: 32px;
     padding: 28px 22px;
   }
 }

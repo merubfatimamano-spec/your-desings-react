@@ -13,6 +13,7 @@ import SupportLogin from './forms/SupportLogin.jsx'
 import WorkerLogin from './forms/WorkerLogin.jsx'
 import RiderLogin from './forms/RiderLogin.jsx'
 import AdminSite from './forms/AdminSite.jsx'
+import AddProduct from './forms/AddProduct.jsx'
 
 function LandingPage() {
   return (
@@ -80,6 +81,7 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/customer" element={<UserLogin />} />
       <Route path="/admin" element={<AdminSite />} />
+      <Route path="/admin/add-product" element={<AddProduct />} />
       <Route path="/login/admin" element={<AdminLogin />} />
       <Route path="/login/user" element={<UserLogin />} />
       <Route path="/login/store-manager" element={<StoreManagerLogin />} />
