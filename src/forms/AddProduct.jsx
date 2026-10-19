@@ -1,52 +1,64 @@
 import { useForm } from 'react-hook-form'
+import { useState } from 'react'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
 
+const categories = ['Women Wear', 'Hand Embroidery', 'Men’s Wear', 'Western Wear', 'Bridal and Groom']
+
 const productSchema = z.object({
+  workerId: z.string().trim().min(1, 'Worker ID is required'),
   productId: z
-    .string()
+    .string().trim()
     .min(1, 'Product ID is required')
-    .max(6, 'Product ID must be at most 6 characters'),
+    .max(20, 'Product ID must be at most 20 characters'),
+  workerPassword: z.string().min(1, 'Worker password is required'),
+  category: z.string().min(1, 'Category is required'),
+  price: z.string().trim().min(1, 'Price is required').regex(/^\d+(\.\d{1,2})?$/, 'Enter a valid price'),
+  availableQuantity: z.string().trim().min(1, 'Available quantity is required').regex(/^\d+$/, 'Enter a whole number'),
   productName: z
-    .string()
+    .string().trim()
     .min(2, 'Product name must be at least 2 characters')
-    .max(10, 'Product name must be at most 10 characters'),
+    .max(80, 'Product name must be at most 80 characters'),
   productDescription: z
-    .string()
+    .string().trim()
     .min(10, 'Description must be at least 10 characters')
-    .max(20, 'Description must be at most 20 characters'),
+    .max(500, 'Description must be at most 500 characters'),
   productImages: z
     .any()
     .refine((files) => files?.length > 0, 'At least one image is required'),
 })
 
-export default function AddProduct() {
+export default function AddProduct({ embedded = false }) {
+  const [notice, setNotice] = useState('')
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(productSchema),
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
   })
 
-  function submitProduct(data) {
-    console.log('Product submitted.', data)
+  function submitProduct() {
+    setNotice('All product details are valid. Product submission is not connected to a service yet.')
   }
 
-  return (
-    <main className="add-product-page">
-      <header className="login-header">
-        <Link className="brand" to="/">Your Designs</Link>
-        <Link className="back-link" to="/admin">Back to admin</Link>
-      </header>
-
-      <section className="product-form-card">
+  const formCard = (
+    <section id={embedded ? 'add-product' : undefined} className={embedded ? 'product-form-card product-form-card-embedded' : 'product-form-card'}>
+      <div className="product-form-content">
         <p className="eyebrow">Inventory</p>
         <h1>Add product</h1>
-        <p className="product-form-copy">Enter the product details below.</p>
+        <p className="product-form-copy">Verify your worker details and enter the product information.</p>
 
         <form onSubmit={handleSubmit(submitProduct)} noValidate>
+          <div className="product-field">
+            <label htmlFor="workerId">Worker ID</label>
+            <input id="workerId" type="text" placeholder="Enter your worker ID" aria-invalid={Boolean(errors.workerId)} aria-describedby={errors.workerId ? 'workerId-error' : undefined} {...register('workerId')} />
+            {errors.workerId && <span className="form-error" id="workerId-error" role="alert">{errors.workerId.message}</span>}
+          </div>
+
           <div className="product-field">
             <label htmlFor="productId">Product ID</label>
             <input
@@ -62,6 +74,21 @@ export default function AddProduct() {
                 {errors.productId.message}
               </span>
             )}
+          </div>
+
+          <div className="product-field">
+            <label htmlFor="workerPassword">Worker password</label>
+            <input id="workerPassword" type="password" autoComplete="current-password" placeholder="Enter your worker password" aria-invalid={Boolean(errors.workerPassword)} aria-describedby={errors.workerPassword ? 'workerPassword-error' : undefined} {...register('workerPassword')} />
+            {errors.workerPassword && <span className="form-error" id="workerPassword-error" role="alert">{errors.workerPassword.message}</span>}
+          </div>
+
+          <div className="product-field">
+            <label htmlFor="category">Category</label>
+            <select id="category" aria-invalid={Boolean(errors.category)} aria-describedby={errors.category ? 'category-error' : undefined} {...register('category')}>
+              <option value="">Choose a category</option>
+              {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+            </select>
+            {errors.category && <span className="form-error" id="category-error" role="alert">{errors.category.message}</span>}
           </div>
 
           <div className="product-field">
@@ -82,11 +109,23 @@ export default function AddProduct() {
           </div>
 
           <div className="product-field">
+            <label htmlFor="price">Price (PKR)</label>
+            <input id="price" type="number" min="0" step="0.01" placeholder="Enter product price" aria-invalid={Boolean(errors.price)} aria-describedby={errors.price ? 'price-error' : undefined} {...register('price')} />
+            {errors.price && <span className="form-error" id="price-error" role="alert">{errors.price.message}</span>}
+          </div>
+
+          <div className="product-field">
+            <label htmlFor="availableQuantity">Available quantity</label>
+            <input id="availableQuantity" type="number" min="0" step="1" placeholder="Enter available quantity" aria-invalid={Boolean(errors.availableQuantity)} aria-describedby={errors.availableQuantity ? 'availableQuantity-error' : undefined} {...register('availableQuantity')} />
+            {errors.availableQuantity && <span className="form-error" id="availableQuantity-error" role="alert">{errors.availableQuantity.message}</span>}
+          </div>
+
+          <div className="product-field">
             <label htmlFor="productDescription">Product description</label>
             <textarea
               id="productDescription"
               rows={4}
-              placeholder="Enter product description"
+              placeholder="Describe materials, size, or other product details"
               aria-invalid={Boolean(errors.productDescription)}
               aria-describedby={
                 errors.productDescription ? 'productDescription-error' : undefined
@@ -122,9 +161,24 @@ export default function AddProduct() {
             )}
           </div>
 
+          {notice && <p className="form-notice" role="status">{notice}</p>}
           <button className="product-submit" type="submit">Add product</button>
         </form>
-      </section>
+      </div>
+    </section>
+  )
+
+  return embedded ? (
+    <div className="worker-product-embedded">{formCard}</div>
+  ) : (
+    <main className="add-product-page">
+      {!embedded && (
+        <header className="login-header">
+          <Link className="brand" to="/">Your Designs</Link>
+          <Link className="back-link" to="/worker/dashboard">Back to worker dashboard</Link>
+        </header>
+      )}
+      {formCard}
     </main>
   )
 }

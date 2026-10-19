@@ -1,24 +1,29 @@
-import { Link } from 'react-router-dom'
+import CredentialLogin from './CredentialLogin.jsx'
+
+const fields = [
+  { name: 'employeeId', label: 'Employee ID', type: 'text', placeholder: 'Enter your employee ID' },
+  { name: 'email', label: 'Work email', type: 'email', autoComplete: 'email', placeholder: 'name@example.com' },
+  {
+    name: 'inventoryArea',
+    label: 'Inventory area',
+    type: 'select',
+    options: [
+      { value: 'fabric', label: 'Fabric and materials' },
+      { value: 'finished-goods', label: 'Finished products' },
+      { value: 'tools', label: 'Tools and equipment' },
+    ],
+  },
+  { name: 'password', label: 'Password', type: 'password', autoComplete: 'current-password', placeholder: 'Enter your password' },
+]
 
 export default function InventoryManagerLogin() {
   return (
-    <main className="login-page">
-      <header className="login-header">
-        <Link className="brand" to="/">Your Designs</Link>
-        <Link className="back-link" to="/">Back to home</Link>
-      </header>
-      <section className="login-card">
-        <p className="eyebrow">Inventory workspace</p>
-        <h1>Inventory manager sign in</h1>
-        <p>Review stock levels, materials, and inventory movements.</p>
-        <form onSubmit={(event) => event.preventDefault()}>
-          <label htmlFor="inventory-email">Work email</label>
-          <input id="inventory-email" type="email" placeholder="name@example.com" required />
-          <label htmlFor="inventory-password">Password</label>
-          <input id="inventory-password" type="password" placeholder="Enter your password" required />
-          <button className="login-submit" type="submit">Login</button>
-        </form>
-      </section>
-    </main>
+    <CredentialLogin
+      eyebrow="Inventory workspace"
+      title="Inventory manager sign in"
+      description="Review stock levels, materials, and inventory movements."
+      fields={fields}
+      variant="inventory"
+    />
   )
 }

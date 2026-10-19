@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import HowItWorks from './components/HowItWorks.jsx'
@@ -11,9 +11,9 @@ import InventoryManagerLogin from './forms/InventoryManagerLogin.jsx'
 import StaffManagerLogin from './forms/StaffManagerLogin.jsx'
 import SupportLogin from './forms/SupportLogin.jsx'
 import WorkerLogin from './forms/WorkerLogin.jsx'
+import WorkerDashboard from './forms/WorkerDashboard.jsx'
 import RiderLogin from './forms/RiderLogin.jsx'
 import AdminSite from './forms/AdminSite.jsx'
-import AddProduct from './forms/AddProduct.jsx'
 
 function LandingPage() {
   return (
@@ -81,7 +81,7 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/customer" element={<UserLogin />} />
       <Route path="/admin" element={<AdminSite />} />
-      <Route path="/admin/add-product" element={<AddProduct />} />
+      <Route path="/admin/add-product" element={<Navigate to="/worker/dashboard" replace />} />
       <Route path="/login/admin" element={<AdminLogin />} />
       <Route path="/login/user" element={<UserLogin />} />
       <Route path="/login/store-manager" element={<StoreManagerLogin />} />
@@ -90,6 +90,7 @@ export default function App() {
       <Route path="/login/staff-manager" element={<StaffManagerLogin />} />
       <Route path="/login/support" element={<SupportLogin />} />
       <Route path="/login/worker" element={<WorkerLogin />} />
+      <Route path="/worker/dashboard" element={<WorkerDashboard />} />
       <Route path="/login/rider" element={<RiderLogin />} />
       <Route path="*" element={<LandingPage />} />
     </Routes>

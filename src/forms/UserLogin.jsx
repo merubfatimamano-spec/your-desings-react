@@ -1,9 +1,50 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { zodResolver } from '@hookform/resolvers/zod'
+
+const loginSchema = z.object({
+  email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
+  password: z.string().min(1, 'Password is required'),
+})
+
+const registerSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required'),
+  phone: z.string().trim().min(1, 'Phone number is required').regex(/^[+]?[\d\s()-]{7,20}$/, 'Enter a valid phone number'),
+  address: z.string().trim().min(1, 'Address is required'),
+  preferredCategory: z.string().min(1, 'Preferred category is required'),
+  email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
+})
 
 export default function UserLogin() {
   const [mode, setMode] = useState(null)
+  const [notice, setNotice] = useState('')
   const isSignUp = mode === 'signup'
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(isSignUp ? registerSchema : loginSchema),
+    shouldUnregister: true,
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
+  })
+
+  function changeMode(nextMode) {
+    setMode(nextMode)
+    setNotice('')
+    reset()
+  }
+
+  function submit() {
+    setNotice(isSignUp
+      ? 'Your details are valid. Account creation is not connected to a service yet.'
+      : 'Your details are valid. Customer sign-in is not connected to a service yet.')
+  }
 
   return (
     <main className="login-page">
@@ -11,25 +52,11 @@ export default function UserLogin() {
         <Link className="brand" to="/">Your Designs</Link>
         <Link className="back-link" to="/">Back to home</Link>
       </header>
-      <section className="login-card">
+      <section className="login-card customer-login-card">
         <p className="eyebrow">Customer account</p>
         <div className="customer-auth-tabs" aria-label="Customer account options">
-          <button
-            className={isSignUp ? 'customer-auth-tab active' : 'customer-auth-tab'}
-            type="button"
-            aria-pressed={isSignUp}
-            onClick={() => setMode('signup')}
-          >
-            Sign up
-          </button>
-          <button
-            className={!isSignUp ? 'customer-auth-tab active' : 'customer-auth-tab'}
-            type="button"
-            aria-pressed={!isSignUp}
-            onClick={() => setMode('signin')}
-          >
-            Sign in
-          </button>
+          <button className={isSignUp ? 'customer-auth-tab active' : 'customer-auth-tab'} type="button" aria-pressed={isSignUp} onClick={() => changeMode('signup')}>Sign up</button>
+          <button className={!isSignUp ? 'customer-auth-tab active' : 'customer-auth-tab'} type="button" aria-pressed={!isSignUp} onClick={() => changeMode('signin')}>Sign in</button>
         </div>
         {!mode ? (
           <>
@@ -39,30 +66,38 @@ export default function UserLogin() {
         ) : (
           <>
             <h1>{isSignUp ? 'Create your account' : 'Welcome back'}</h1>
-            <p>
-              {isSignUp
-                ? 'Create an account to start designing and track your orders.'
-                : 'Sign in to manage your designs, orders, and account.'}
-            </p>
-            <form onSubmit={(event) => event.preventDefault()}>
+            <p>{isSignUp ? 'Create an account to start designing and track your orders.' : 'Sign in to manage your designs, orders, and account.'}</p>
+            <form onSubmit={handleSubmit(submit)} noValidate>
               {isSignUp && (
                 <>
                   <label htmlFor="customer-name">Full name</label>
-                  <input id="customer-name" type="text" autoComplete="name" placeholder="Your name" required />
+                  <input id="customer-name" type="text" autoComplete="name" placeholder="Your name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'customer-name-error' : undefined} {...register('name')} />
+                  {errors.name && <span className="form-error" id="customer-name-error" role="alert">{errors.name.message}</span>}
                   <label htmlFor="customer-phone">Phone number</label>
-                  <input id="customer-phone" type="tel" autoComplete="tel" placeholder="Your phone number" required />
+                  <input id="customer-phone" type="tel" autoComplete="tel" placeholder="Your phone number" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'customer-phone-error' : undefined} {...register('phone')} />
+                  {errors.phone && <span className="form-error" id="customer-phone-error" role="alert">{errors.phone.message}</span>}
+                  <label htmlFor="customer-address">Address</label>
+                  <textarea id="customer-address" rows={3} autoComplete="street-address" placeholder="Your delivery address" aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? 'customer-address-error' : undefined} {...register('address')} />
+                  {errors.address && <span className="form-error" id="customer-address-error" role="alert">{errors.address.message}</span>}
+                  <label htmlFor="customer-category">Preferred category</label>
+                  <select id="customer-category" aria-invalid={Boolean(errors.preferredCategory)} aria-describedby={errors.preferredCategory ? 'customer-category-error' : undefined} {...register('preferredCategory')}>
+                    <option value="">Choose a category</option>
+                    <option value="women">Women Wear</option>
+                    <option value="embroidery">Hand Embroidery</option>
+                    <option value="men">Men’s Wear</option>
+                    <option value="western">Western Wear</option>
+                    <option value="bridal">Bridal and Groom</option>
+                  </select>
+                  {errors.preferredCategory && <span className="form-error" id="customer-category-error" role="alert">{errors.preferredCategory.message}</span>}
                 </>
               )}
               <label htmlFor="customer-email">Email address</label>
-              <input id="customer-email" type="email" autoComplete="email" placeholder="name@example.com" required />
+              <input id="customer-email" type="email" autoComplete="email" placeholder="name@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'customer-email-error' : undefined} {...register('email')} />
+              {errors.email && <span className="form-error" id="customer-email-error" role="alert">{errors.email.message}</span>}
               <label htmlFor="customer-password">Password</label>
-              <input
-                id="customer-password"
-                type="password"
-                autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                placeholder={isSignUp ? 'Create a password' : 'Enter your password'}
-                required
-              />
+              <input id="customer-password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} placeholder={isSignUp ? 'Create a password' : 'Enter your password'} aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'customer-password-error' : undefined} {...register('password')} />
+              {errors.password && <span className="form-error" id="customer-password-error" role="alert">{errors.password.message}</span>}
+              {notice && <p className="form-notice" role="status">{notice}</p>}
               <button className="login-submit" type="submit">{isSignUp ? 'Create account' : 'Sign in'}</button>
             </form>
           </>

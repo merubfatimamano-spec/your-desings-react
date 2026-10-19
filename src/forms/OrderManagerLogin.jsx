@@ -1,24 +1,29 @@
-import { Link } from 'react-router-dom'
+import CredentialLogin from './CredentialLogin.jsx'
+
+const fields = [
+  { name: 'managerId', label: 'Manager ID', type: 'text', placeholder: 'Enter your manager ID' },
+  { name: 'email', label: 'Work email', type: 'email', autoComplete: 'email', placeholder: 'name@example.com' },
+  {
+    name: 'orderRegion',
+    label: 'Order region',
+    type: 'select',
+    options: [
+      { value: 'north', label: 'North' },
+      { value: 'central', label: 'Central' },
+      { value: 'south', label: 'South' },
+    ],
+  },
+  { name: 'password', label: 'Password', type: 'password', autoComplete: 'current-password', placeholder: 'Enter your password' },
+]
 
 export default function OrderManagerLogin() {
   return (
-    <main className="login-page">
-      <header className="login-header">
-        <Link className="brand" to="/">Your Designs</Link>
-        <Link className="back-link" to="/">Back to home</Link>
-      </header>
-      <section className="login-card">
-        <p className="eyebrow">Order workspace</p>
-        <h1>Order manager sign in</h1>
-        <p>Track incoming orders and coordinate fulfillment.</p>
-        <form onSubmit={(event) => event.preventDefault()}>
-          <label htmlFor="order-email">Work email</label>
-          <input id="order-email" type="email" placeholder="name@example.com" required />
-          <label htmlFor="order-password">Password</label>
-          <input id="order-password" type="password" placeholder="Enter your password" required />
-          <button className="login-submit" type="submit">Login</button>
-        </form>
-      </section>
-    </main>
+    <CredentialLogin
+      eyebrow="Order workspace"
+      title="Order manager sign in"
+      description="Track incoming orders and coordinate fulfillment."
+      fields={fields}
+      variant="orders"
+    />
   )
 }

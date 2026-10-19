@@ -1,24 +1,29 @@
-import { Link } from 'react-router-dom'
+import CredentialLogin from './CredentialLogin.jsx'
+
+const fields = [
+  { name: 'supportId', label: 'Support agent ID', type: 'text', placeholder: 'Enter your support ID' },
+  { name: 'email', label: 'Work email', type: 'email', autoComplete: 'email', placeholder: 'name@example.com' },
+  {
+    name: 'supportQueue',
+    label: 'Support queue',
+    type: 'select',
+    options: [
+      { value: 'orders', label: 'Orders and delivery' },
+      { value: 'designs', label: 'Design help' },
+      { value: 'accounts', label: 'Customer accounts' },
+    ],
+  },
+  { name: 'password', label: 'Password', type: 'password', autoComplete: 'current-password', placeholder: 'Enter your password' },
+]
 
 export default function SupportLogin() {
   return (
-    <main className="login-page">
-      <header className="login-header">
-        <Link className="brand" to="/">Your Designs</Link>
-        <Link className="back-link" to="/">Back to home</Link>
-      </header>
-      <section className="login-card">
-        <p className="eyebrow">Support workspace</p>
-        <h1>Support agent sign in</h1>
-        <p>Access customer requests and support conversations.</p>
-        <form onSubmit={(event) => event.preventDefault()}>
-          <label htmlFor="support-email">Work email</label>
-          <input id="support-email" type="email" placeholder="name@example.com" required />
-          <label htmlFor="support-password">Password</label>
-          <input id="support-password" type="password" placeholder="Enter your password" required />
-          <button className="login-submit" type="submit">Login</button>
-        </form>
-      </section>
-    </main>
+    <CredentialLogin
+      eyebrow="Support workspace"
+      title="Support agent sign in"
+      description="Access customer requests and support conversations."
+      fields={fields}
+      variant="support"
+    />
   )
 }

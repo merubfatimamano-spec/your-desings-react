@@ -1,14 +1,12 @@
 import { Link } from 'react-router-dom'
 
 const forms = [
-  ['Add product', '/admin/add-product'],
   ['Admin', '/login/admin'],
   ['Store manager', '/login/store-manager'],
   ['Order manager', '/login/order-manager'],
   ['Inventory manager', '/login/inventory-manager'],
   ['Staff manager', '/login/staff-manager'],
   ['Support agent', '/login/support'],
-  ['Worker', '/login/worker'],
   ['Rider', '/login/rider'],
 ]
 

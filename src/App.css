@@ -322,7 +322,9 @@ h3,
 .login-page {
   min-height: 100vh;
   padding-bottom: 48px;
-  background: var(--mist);
+  background:
+    radial-gradient(circle at 12% 16%, #eadfbd 0, transparent 25%),
+    linear-gradient(145deg, #f7f5f0, #eef3ef 65%, #e8efeb);
 }
 
 .login-header {
@@ -347,28 +349,32 @@ h3,
   width: min(460px, calc(100% - 32px));
   margin: 72px auto 0;
   padding: 38px;
+  border: 1px solid #e2e4dc;
   border-top: 5px solid var(--gold);
-  border-radius: 8px;
+  border-radius: 8px 24px 8px 24px;
   background: #fff;
-  box-shadow: 0 12px 36px #1b1b2214;
+  box-shadow: 0 18px 48px #183d3218;
 }
 
 .add-product-page {
   min-height: 100vh;
   padding-bottom: 48px;
-  background:
-    radial-gradient(circle at 85% 10%, #eadfbd 0, transparent 27%),
-    linear-gradient(145deg, #f8f6f0, #f0f3ef 65%, #e8efeb);
+  background: linear-gradient(145deg, #f8f6f0, #edf3ef 65%, #e4ece7);
 }
 
 .product-form-card {
   width: min(560px, calc(100% - 32px));
   margin: 48px auto 0;
-  padding: 38px;
-  border-top: 5px solid var(--gold);
-  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e2e4dc;
+  border-radius: 20px 6px 20px 6px;
   background: #fff;
-  box-shadow: 0 12px 36px #1b1b2214;
+  box-shadow: 0 18px 48px #183d3218;
+}
+
+.product-form-content {
+  padding: 36px;
 }
 
 .product-form-card h1 {
@@ -400,26 +406,32 @@ h3,
 }
 
 .product-field input,
-.product-field textarea {
+.product-field textarea,
+.product-field select {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
   border: 1px solid #c9cec9;
-  border-radius: 4px;
+  border-radius: 8px;
+  background: #fbfcfa;
   font: inherit;
 }
 
-.product-field textarea {
+.product-field textarea,
+.worker-field textarea {
   resize: vertical;
 }
 
 .product-field input:focus,
-.product-field textarea:focus {
-  outline: 2px solid var(--gold);
+.product-field textarea:focus,
+.product-field select:focus {
+  outline: 3px solid #c9a24b55;
+  border-color: var(--gold);
 }
 
 .product-field input[aria-invalid='true'],
-.product-field textarea[aria-invalid='true'] {
+.product-field textarea[aria-invalid='true'],
+.product-field select[aria-invalid='true'] {
   border-color: #b42318;
 }
 
@@ -431,10 +443,11 @@ h3,
 .product-submit {
   min-height: 46px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--emerald);
   color: var(--gold);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -456,34 +469,50 @@ h3,
 
 .login-card form {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .login-card label {
-  margin-top: 8px;
+  margin-top: 12px;
   color: var(--emerald);
   font-size: 14px;
   font-weight: 600;
 }
 
-.login-card input {
+.login-card input,
+.login-card select,
+.login-card textarea {
   width: 100%;
-  height: 46px;
-  padding: 0 12px;
+  min-height: 46px;
+  padding: 10px 12px;
   border: 1px solid #c9cec9;
-  border-radius: 4px;
+  border-radius: 8px;
+  background: #fbfcfa;
   font: inherit;
 }
 
-.login-card input:focus {
-  outline: 2px solid var(--gold);
+.login-card input:focus,
+.login-card select:focus,
+.login-card textarea:focus {
+  outline: 3px solid #c9a24b55;
+  border-color: var(--gold);
+}
+
+.login-card input[aria-invalid='true'],
+.login-card select[aria-invalid='true'],
+.login-card textarea[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.login-card .form-error {
+  margin: -3px 0 4px;
 }
 
 .login-submit {
   min-height: 46px;
   margin-top: 16px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--emerald);
   color: var(--gold);
   font: inherit;
@@ -536,6 +565,192 @@ h3,
   color: #fff;
 }
 
+.customer-login-card {
+  border-top: 0;
+  border-radius: 24px 8px 24px 8px;
+}
+
+.form-notice {
+  margin: 8px 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  background: #f3f6f1;
+  color: var(--emerald);
+  line-height: 1.5;
+}
+
+.worker-auth-page {
+  min-height: 100vh;
+  padding-bottom: 48px;
+  background: #eff3ee;
+}
+
+.worker-auth-layout {
+  display: grid;
+  width: min(1052px, calc(100% - 40px));
+  min-height: 640px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(400px, 1.1fr);
+  margin: 50px auto 0;
+  overflow: hidden;
+  border-radius: 10px 34px 10px 34px;
+  background: #fff;
+  box-shadow: 0 22px 60px #183d321c;
+}
+
+.worker-auth-intro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: 54px;
+  background: var(--emerald);
+  color: #fff;
+}
+
+.worker-auth-intro .eyebrow {
+  color: var(--gold);
+}
+
+.worker-auth-intro h1 {
+  max-width: 390px;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(44px, 5vw, 62px);
+  line-height: 1;
+}
+
+.worker-auth-intro > p:not(.eyebrow) {
+  max-width: 360px;
+  color: #e2ebe6;
+  line-height: 1.7;
+}
+
+.worker-auth-mark {
+  position: absolute;
+  right: -20px;
+  bottom: -82px;
+  color: #ffffff0d;
+  font: 700 250px/1 'Cormorant Garamond', serif;
+}
+
+.worker-auth-card {
+  padding: 46px clamp(28px, 5vw, 58px);
+}
+
+.worker-auth-card h2 {
+  margin: 0 0 6px;
+  color: var(--emerald);
+  font-size: 35px;
+}
+
+.worker-auth-copy {
+  margin: 0 0 18px;
+  color: #62646a;
+  line-height: 1.6;
+}
+
+.worker-auth-card form {
+  display: grid;
+  gap: 12px;
+}
+
+.worker-field {
+  display: grid;
+  gap: 7px;
+}
+
+.worker-field label {
+  color: var(--emerald);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.worker-field input,
+.worker-field textarea,
+.worker-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #c9cec9;
+  border-radius: 8px;
+  background: #fbfcfa;
+  font: inherit;
+}
+
+.worker-field input:focus,
+.worker-field textarea:focus,
+.worker-field select:focus {
+  outline: 3px solid #c9a24b55;
+  border-color: var(--gold);
+}
+
+.worker-field [aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.worker-submit {
+  min-height: 48px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ruby);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.worker-submit:hover {
+  background: #5f0d24;
+}
+
+.worker-dashboard-page {
+  min-height: 100vh;
+  padding-bottom: 56px;
+  background: #eff3ee;
+}
+
+.worker-dashboard-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: #fff;
+}
+
+.worker-nav-link {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+.worker-nav-link:hover {
+  color: #fff;
+}
+
+.worker-dashboard-heading {
+  padding-top: 42px;
+  padding-bottom: 4px;
+}
+
+.worker-dashboard-heading .section-title {
+  font-size: clamp(40px, 6vw, 54px);
+}
+
+.worker-dashboard-content {
+  width: min(850px, calc(100% - 40px));
+  margin: 24px auto 0;
+}
+
+.worker-product-embedded .product-form-card-embedded {
+  width: 100%;
+  margin: 0;
+}
+
+.product-form-card-embedded .product-form-content {
+  padding: clamp(24px, 5vw, 44px);
+}
+
 .admin-form-link:hover {
   color: var(--gold);
   transform: translateY(-2px);
@@ -580,8 +795,9 @@ h3,
 
   .nav-links {
     width: 100%;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 10px 16px;
   }
 
   .nav-links > a,
@@ -609,6 +825,467 @@ h3,
 
   .product-form-card {
     margin-top: 32px;
+  }
+
+  .product-form-content {
     padding: 28px 22px;
+  }
+
+  .worker-auth-layout {
+    width: min(560px, calc(100% - 32px));
+    grid-template-columns: 1fr;
+    margin-top: 24px;
+  }
+
+  .worker-auth-intro {
+    min-height: 230px;
+    padding: 34px 28px;
+  }
+
+  .worker-auth-intro h1 {
+    max-width: 320px;
+    font-size: 44px;
+  }
+
+  .worker-auth-mark {
+    right: -8px;
+    bottom: -70px;
+    font-size: 190px;
+  }
+
+  .worker-auth-card {
+    padding: 30px 24px;
+  }
+
+  .worker-dashboard-nav {
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .worker-dashboard-content {
+    width: calc(100% - 32px);
+  }
+}
+
+.worker-login-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.worker-public-product {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.28fr);
+  align-items: start;
+  gap: 32px;
+  margin: 58px auto 0;
+  scroll-margin-top: 92px;
+}
+
+.worker-public-product-intro {
+  position: sticky;
+  top: 105px;
+  padding: 28px 8px;
+}
+
+.worker-public-product-intro h2 {
+  margin: 0;
+  color: var(--emerald);
+  font-size: 38px;
+  line-height: 1.05;
+}
+
+.worker-public-product-intro > p:last-child {
+  color: #62646a;
+  line-height: 1.7;
+}
+
+.worker-public-product .product-form-card {
+  width: 100%;
+  margin: 0;
+}
+
+.worker-public-product .product-form-content {
+  padding: clamp(24px, 4vw, 38px);
+}
+
+.worker-public-product .product-form-card form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px 18px;
+}
+
+.worker-public-product .product-form-card form > .product-field:nth-of-type(1),
+.worker-public-product .product-form-card form > .product-field:nth-of-type(2),
+.worker-public-product .product-form-card form > .product-field:nth-of-type(3),
+.worker-public-product .product-form-card form > .product-field:nth-of-type(4),
+.worker-public-product .product-form-card form > .product-field:nth-of-type(8),
+.worker-public-product .product-form-card form > .product-field:nth-of-type(9),
+.worker-public-product .product-form-card form > .form-notice,
+.worker-public-product .product-form-card form > .product-submit {
+  grid-column: 1 / -1;
+}
+
+.credential-page {
+  transition: background-color 180ms ease;
+}
+
+.credential-card {
+  position: relative;
+}
+
+.credential-intro > p:not(.eyebrow) {
+  margin: 0 0 24px;
+  color: #62646a;
+  line-height: 1.65;
+}
+
+.credential-intro h1 {
+  margin: 0 0 8px;
+  color: var(--emerald);
+  font-size: 42px;
+}
+
+.credential-card form {
+  gap: 14px;
+}
+
+.credential-field {
+  display: grid;
+  gap: 7px;
+}
+
+.credential-field label {
+  margin: 0;
+}
+
+.credential-field input[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.credential-admin {
+  background: #e8e4df;
+}
+
+.credential-admin .login-header {
+  background: #29202a;
+}
+
+.credential-admin .credential-card {
+  width: min(520px, calc(100% - 32px));
+  margin-top: 56px;
+  padding: 42px;
+  border: 0;
+  border-radius: 3px 28px 3px 28px;
+  background: #fffaf1;
+  box-shadow: 16px 16px 0 #7d123022;
+}
+
+.credential-admin .credential-intro {
+  padding-left: 18px;
+  border-left: 4px solid var(--ruby);
+}
+
+.credential-admin .credential-intro .eyebrow {
+  color: var(--ruby);
+}
+
+.credential-admin .login-submit {
+  background: var(--ruby);
+  color: #fff;
+}
+
+.credential-inventory {
+  background: #e9f0e9;
+}
+
+.credential-inventory .credential-card {
+  display: grid;
+  width: min(900px, calc(100% - 32px));
+  grid-template-columns: 0.85fr 1.15fr;
+  margin: 54px auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #d2dfd3;
+  border-radius: 4px 32px 4px 32px;
+}
+
+.credential-inventory .credential-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 44px 36px;
+  background: #dce8db;
+}
+
+.credential-inventory .credential-intro .eyebrow {
+  color: #557d54;
+}
+
+.credential-inventory .credential-card form {
+  padding: 42px;
+}
+
+.credential-inventory .login-submit {
+  background: #52734d;
+  color: #fff;
+}
+
+.credential-orders {
+  background: #242730;
+}
+
+.credential-orders .login-header {
+  background: #171a21;
+}
+
+.credential-orders .credential-card {
+  width: min(470px, calc(100% - 32px));
+  margin-top: 68px;
+  padding: 42px;
+  border: 1px solid #414550;
+  border-top: 5px solid #d7a953;
+  border-radius: 12px;
+  background: #30343e;
+  box-shadow: 0 22px 60px #0005;
+}
+
+.credential-orders .credential-intro,
+.credential-orders .credential-intro h1 {
+  color: #fff;
+}
+
+.credential-orders .credential-intro > p:not(.eyebrow) {
+  color: #c7cbd2;
+}
+
+.credential-orders .credential-intro .eyebrow {
+  color: #e0bb73;
+}
+
+.credential-orders .credential-field label {
+  color: #f2eee5;
+}
+
+.credential-orders .credential-field input {
+  border-color: #555b67;
+  background: #242730;
+  color: #fff;
+}
+
+.credential-orders .login-submit {
+  background: #d7a953;
+  color: #242730;
+}
+
+.credential-staff {
+  background: #f3f0e8;
+}
+
+.credential-staff .credential-card {
+  width: min(405px, calc(100% - 32px));
+  margin-top: 42px;
+  padding: 36px 42px 42px;
+  border: 3px double #a3b6a7;
+  border-radius: 48px 48px 12px 12px;
+  box-shadow: 0 8px 0 #0f3d3314;
+}
+
+.credential-staff .credential-intro {
+  text-align: center;
+}
+
+.credential-staff .credential-intro h1 {
+  font-size: 34px;
+}
+
+.credential-staff .credential-field input {
+  border: 0;
+  border-bottom: 2px solid #b7c4b9;
+  border-radius: 0;
+  background: #f7f8f4;
+}
+
+.credential-staff .login-submit {
+  border-radius: 24px;
+}
+
+.credential-store {
+  background: #eee7dd;
+}
+
+.credential-store .login-header {
+  background: #704b35;
+}
+
+.credential-store .credential-card {
+  display: grid;
+  width: min(920px, calc(100% - 32px));
+  grid-template-columns: 0.8fr 1.2fr;
+  margin: 58px auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+}
+
+.credential-store .credential-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 44px;
+  background: #704b35;
+}
+
+.credential-store .credential-intro h1,
+.credential-store .credential-intro > p:not(.eyebrow) {
+  color: #fff;
+}
+
+.credential-store .credential-intro .eyebrow {
+  color: #f1d38c;
+}
+
+.credential-store .credential-card form {
+  padding: 48px;
+}
+
+.credential-store .login-submit {
+  background: #704b35;
+  color: #fff;
+}
+
+.credential-support {
+  background: #dfecef;
+}
+
+.credential-support .credential-card {
+  width: min(490px, calc(100% - 32px));
+  margin-top: 48px;
+  padding: 40px;
+  border: 1px solid #bfd8de;
+  border-radius: 28px 28px 28px 6px;
+  background: #f8fcfd;
+  box-shadow: 0 18px 0 #145b6514;
+}
+
+.credential-support .credential-intro {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #d4e4e7;
+}
+
+.credential-support .credential-intro .eyebrow {
+  color: #17636c;
+}
+
+.credential-support .login-submit {
+  background: #17636c;
+  color: #fff;
+}
+
+.credential-rider {
+  background: #f7eee4;
+}
+
+.credential-rider .login-header {
+  background: #793b22;
+}
+
+.credential-rider .credential-card {
+  display: grid;
+  width: min(720px, calc(100% - 32px));
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+  margin: 54px auto;
+  padding: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: #fffaf4;
+  box-shadow: 10px 10px 0 #793b2220;
+}
+
+.credential-rider .credential-intro,
+.credential-rider .credential-card form {
+  grid-column: 1 / -1;
+}
+
+.credential-rider .credential-intro {
+  padding-bottom: 16px;
+  border-bottom: 2px dashed #d8b8a2;
+}
+
+.credential-rider .credential-intro .eyebrow {
+  color: #a34d25;
+}
+
+.credential-rider .credential-card form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+}
+
+.credential-rider .credential-field {
+  grid-column: span 1;
+}
+
+.credential-rider .credential-card form > .login-submit,
+.credential-rider .credential-card form > .form-notice {
+  grid-column: 1 / -1;
+}
+
+.credential-rider .login-submit {
+  background: #a34d25;
+  color: #fff;
+}
+
+@media (max-width: 700px) {
+  .worker-login-nav {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 16px;
+  }
+
+  .worker-public-product {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .worker-public-product-intro {
+    position: static;
+    padding: 12px 0;
+  }
+
+  .worker-public-product .product-form-card form {
+    grid-template-columns: 1fr;
+  }
+
+  .worker-public-product .product-form-card form > .product-field,
+  .worker-public-product .product-form-card form > .form-notice,
+  .worker-public-product .product-form-card form > .product-submit {
+    grid-column: 1;
+  }
+
+  .credential-inventory .credential-card,
+  .credential-store .credential-card {
+    grid-template-columns: 1fr;
+  }
+
+  .credential-inventory .credential-intro,
+  .credential-store .credential-intro {
+    padding: 30px 26px;
+  }
+
+  .credential-inventory .credential-card form,
+  .credential-store .credential-card form {
+    padding: 28px;
+  }
+
+  .credential-rider .credential-card {
+    grid-template-columns: 1fr;
+  }
+
+  .credential-rider .credential-card form {
+    grid-template-columns: 1fr;
   }
 }

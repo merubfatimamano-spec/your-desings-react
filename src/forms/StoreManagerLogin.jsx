@@ -1,24 +1,21 @@
-import { Link } from 'react-router-dom'
+import CredentialLogin from './CredentialLogin.jsx'
+
+const fields = [
+  { name: 'storeId', label: 'Store ID', type: 'text', placeholder: 'Enter your store ID' },
+  { name: 'email', label: 'Store email', type: 'email', autoComplete: 'email', placeholder: 'name@example.com' },
+  { name: 'branch', label: 'Branch / city', type: 'text', placeholder: 'Enter your branch or city' },
+  { name: 'phone', label: 'Store contact number', type: 'tel', autoComplete: 'tel', placeholder: 'Store phone number' },
+  { name: 'password', label: 'Password', type: 'password', autoComplete: 'current-password', placeholder: 'Enter your password' },
+]
 
 export default function StoreManagerLogin() {
   return (
-    <main className="login-page">
-      <header className="login-header">
-        <Link className="brand" to="/">Your Designs</Link>
-        <Link className="back-link" to="/">Back to home</Link>
-      </header>
-      <section className="login-card">
-        <p className="eyebrow">Store workspace</p>
-        <h1>Store manager sign in</h1>
-        <p>Manage store operations, orders, and customer activity.</p>
-        <form onSubmit={(event) => event.preventDefault()}>
-          <label htmlFor="store-email">Store email</label>
-          <input id="store-email" type="email" placeholder="name@example.com" required />
-          <label htmlFor="store-password">Password</label>
-          <input id="store-password" type="password" placeholder="Enter your password" required />
-          <button className="login-submit" type="submit">Login</button>
-        </form>
-      </section>
-    </main>
+    <CredentialLogin
+      eyebrow="Store workspace"
+      title="Store manager sign in"
+      description="Manage store operations, orders, and customer activity."
+      fields={fields}
+      variant="store"
+    />
   )
 }
