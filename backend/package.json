@@ -1,0 +1,15 @@
+{
+  "name": "your-designs-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node api.js",
+    "dev": "node --watch api.js"
+  },
+  "dependencies": {
+    "cors": "2.8.5",
+    "express": "4.22.3",
+    "multer": "2.4.0"
+  }
+}

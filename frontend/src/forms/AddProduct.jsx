@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
+import { addProductAxiosFunction } from '../services/api.js'
 
 const categories = ['Women Wear', 'Hand Embroidery', 'Men’s Wear', 'Western Wear', 'Bridal and Groom']
 
@@ -12,7 +13,6 @@ const productSchema = z.object({
     .string().trim()
     .min(1, 'Product ID is required')
     .max(20, 'Product ID must be at most 20 characters'),
-  workerPassword: z.string().min(1, 'Worker password is required'),
   category: z.string().min(1, 'Category is required'),
   price: z.string().trim().min(1, 'Price is required').regex(/^\d+(\.\d{1,2})?$/, 'Enter a valid price'),
   availableQuantity: z.string().trim().min(1, 'Available quantity is required').regex(/^\d+$/, 'Enter a whole number'),
@@ -31,9 +31,12 @@ const productSchema = z.object({
 
 export default function AddProduct({ embedded = false }) {
   const [notice, setNotice] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(productSchema),
@@ -41,8 +44,34 @@ export default function AddProduct({ embedded = false }) {
     reValidateMode: 'onSubmit',
   })
 
-  function submitProduct() {
-    setNotice('All product details are valid. Product submission is not connected to a service yet.')
+  async function submitProduct(data) {
+    setNotice('')
+    setSubmitError('')
+    setIsSubmitting(true)
+
+    const formData = new FormData()
+    formData.append('workerId', data.workerId)
+    formData.append('productId', data.productId)
+    formData.append('category', data.category)
+    formData.append('productName', data.productName)
+    formData.append('price', data.price)
+    formData.append('availableQuantity', data.availableQuantity)
+    formData.append('productDescription', data.productDescription)
+    Array.from(data.productImages).forEach((image) => {
+      formData.append('productImages', image)
+    })
+
+    try {
+      const { data: result } = await addProductAxiosFunction(formData)
+      setNotice(result.message || 'Product added successfully.')
+      reset()
+    } catch (error) {
+      setSubmitError(
+        error.response?.data?.message || error.message || 'Unable to submit the product.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const formCard = (
@@ -74,12 +103,6 @@ export default function AddProduct({ embedded = false }) {
                 {errors.productId.message}
               </span>
             )}
-          </div>
-
-          <div className="product-field">
-            <label htmlFor="workerPassword">Worker password</label>
-            <input id="workerPassword" type="password" autoComplete="current-password" placeholder="Enter your worker password" aria-invalid={Boolean(errors.workerPassword)} aria-describedby={errors.workerPassword ? 'workerPassword-error' : undefined} {...register('workerPassword')} />
-            {errors.workerPassword && <span className="form-error" id="workerPassword-error" role="alert">{errors.workerPassword.message}</span>}
           </div>
 
           <div className="product-field">
@@ -162,7 +185,10 @@ export default function AddProduct({ embedded = false }) {
           </div>
 
           {notice && <p className="form-notice" role="status">{notice}</p>}
-          <button className="product-submit" type="submit">Add product</button>
+          {submitError && <p className="form-error" role="alert">{submitError}</p>}
+          <button className="product-submit" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Adding product...' : 'Add product'}
+          </button>
         </form>
       </div>
     </section>
