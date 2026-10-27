@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
-import AddProduct from './AddProduct.jsx'
 
 const categories = ['Tailoring', 'Embroidery', 'Design', 'Other']
 
@@ -63,7 +62,7 @@ export default function WorkerLogin() {
       setNotice('Your details are valid. Account registration is not connected to a service yet.')
       return
     }
-    navigate('/worker/dashboard', { state: { workerId: data.workerId } })
+    navigate('/worker/product-management', { state: { workerId: data.workerId } })
   }
 
   return (
@@ -71,7 +70,7 @@ export default function WorkerLogin() {
       <header className="login-header">
         <Link className="brand" to="/">Your Designs</Link>
         <nav className="worker-login-nav" aria-label="Worker page navigation">
-          <a className="worker-nav-link" href="#worker-add-product">Add product</a>
+          <Link className="worker-nav-link" to="/worker/product-management">Add Product</Link>
           <Link className="back-link" to="/">Back to home</Link>
         </nav>
       </header>
@@ -151,14 +150,6 @@ export default function WorkerLogin() {
           </form>
         </section>
       </div>
-      <section className="worker-public-product container" id="worker-add-product">
-        <div className="worker-public-product-intro">
-          <p className="eyebrow">For makers</p>
-          <h2>Share your latest work</h2>
-          <p>You can submit a product here without signing in. Add your worker details with the product information.</p>
-        </div>
-        <AddProduct embedded />
-      </section>
     </main>
   )
 }

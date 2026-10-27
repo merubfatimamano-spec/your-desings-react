@@ -1,0 +1,38 @@
+import { Link, useLocation } from 'react-router-dom'
+
+const productOptions = [
+  ['Add Product', '/worker/add-product'],
+  ['Delete Product', '/worker/delete-product'],
+  ['Update Product', '/worker/update-product'],
+  ['View Your Product List', '/worker/products'],
+]
+
+export default function ProductManagementDashboard() {
+  const { state } = useLocation()
+  const workerId = state?.workerId
+
+  return (
+    <main className="worker-dashboard-page">
+      <header className="login-header">
+        <Link className="brand" to="/">Your Designs</Link>
+        <div className="worker-dashboard-nav">
+          {workerId && <span>Worker ID: {workerId}</span>}
+          <Link className="back-link" to="/login/worker">Sign out</Link>
+        </div>
+      </header>
+      <section className="worker-dashboard-heading container">
+        <p className="eyebrow">Worker workspace</p>
+        <h1 className="section-title">Product dashboard</h1>
+        <p className="section-copy">Choose a product management option.</p>
+      </section>
+      <nav className="container admin-forms" aria-label="Product management options">
+        {productOptions.map(([label, path]) => (
+          <Link className="admin-form-link" key={path} to={path}>
+            <span>{label}</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        ))}
+      </nav>
+    </main>
+  )
+}

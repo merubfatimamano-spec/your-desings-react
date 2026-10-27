@@ -389,6 +389,26 @@ h3,
   line-height: 1.6;
 }
 
+.worker-product-list-state {
+  margin-top: 24px;
+  padding: 16px;
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  background: #f3f6f1;
+  color: var(--emerald);
+  line-height: 1.5;
+}
+
+.worker-product-list-state p {
+  margin: 0;
+}
+
+.worker-product-list-state p + p {
+  margin-top: 6px;
+  color: #62646a;
+  font-size: 14px;
+}
+
 .product-form-card form {
   display: grid;
   gap: 18px;

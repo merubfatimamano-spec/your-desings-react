@@ -12,6 +12,11 @@ import StaffManagerLogin from './forms/StaffManagerLogin.jsx'
 import SupportLogin from './forms/SupportLogin.jsx'
 import WorkerLogin from './forms/WorkerLogin.jsx'
 import WorkerDashboard from './forms/WorkerDashboard.jsx'
+import ProductManagementDashboard from './forms/ProductManagementDashboard.jsx'
+import AddProduct from './forms/AddProduct.jsx'
+import DeleteProduct from './forms/DeleteProduct.jsx'
+import UpdateProduct from './forms/UpdateProduct.jsx'
+import WorkerProductList from './forms/WorkerProductList.jsx'
 import RiderLogin from './forms/RiderLogin.jsx'
 import AdminSite from './forms/AdminSite.jsx'
 
@@ -81,7 +86,7 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/customer" element={<UserLogin />} />
       <Route path="/admin" element={<AdminSite />} />
-      <Route path="/admin/add-product" element={<Navigate to="/worker/dashboard" replace />} />
+      <Route path="/admin/add-product" element={<Navigate to="/worker/product-management" replace />} />
       <Route path="/login/admin" element={<AdminLogin />} />
       <Route path="/login/user" element={<UserLogin />} />
       <Route path="/login/store-manager" element={<StoreManagerLogin />} />
@@ -91,6 +96,11 @@ export default function App() {
       <Route path="/login/support" element={<SupportLogin />} />
       <Route path="/login/worker" element={<WorkerLogin />} />
       <Route path="/worker/dashboard" element={<WorkerDashboard />} />
+      <Route path="/worker/product-management" element={<ProductManagementDashboard />} />
+      <Route path="/worker/add-product" element={<AddProduct />} />
+      <Route path="/worker/delete-product" element={<DeleteProduct />} />
+      <Route path="/worker/update-product" element={<UpdateProduct />} />
+      <Route path="/worker/products" element={<WorkerProductList />} />
       <Route path="/login/rider" element={<RiderLogin />} />
       <Route path="*" element={<LandingPage />} />
     </Routes>

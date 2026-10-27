@@ -1,58 +1,68 @@
-export function productController(req, res) {
-  const {
-    workerId,
-    productId,
-    category,
-    productName,
-    price,
-    availableQuantity,
-    productDescription,
-  } = req.body
+import Product from '../models/Product.js'
 
-  const requiredFields = {
-    workerId,
-    productId,
-    category,
-    productName,
-    price,
-    availableQuantity,
-    productDescription,
+export async function productController(req, res) {
+  try {
+    const {
+      workerId,
+      productId,
+      category,
+      productName,
+      price,
+      availableQuantity,
+      productDescription,
+    } = req.body
+
+    const requiredFields = {
+      workerId,
+      productId,
+      category,
+      productName,
+      price,
+      availableQuantity,
+      productDescription,
+    }
+
+    const missingField = Object.entries(requiredFields).find(
+      ([, value]) => !String(value ?? '').trim()
+    )
+
+    if (missingField) {
+      return res.status(400).json({
+        message: `${missingField[0]} is required.`,
+      })
+    }
+
+    const product = await Product.create({
+      workerId: workerId.trim(),
+      productId: productId.trim(),
+      category: category.trim(),
+      productName: productName.trim(),
+      price: Number(price),
+      availableQuantity: Number(availableQuantity),
+      productDescription: productDescription.trim(),
+    })
+
+    return res.status(201).json({
+      message: 'Product saved successfully!',
+      product,
+    })
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: 'This product ID already exists.',
+      })
+    }
+
+    if (error.name === 'ValidationError' || error.name === 'CastError') {
+      return res.status(400).json({
+        message: error.message,
+      })
+    }
+
+    console.error('Product save error:', error.message)
+
+    return res.status(500).json({
+      message: 'Failed to save product.',
+    })
   }
-  const missingField = Object.entries(requiredFields).find(([, value]) => !String(value ?? '').trim())
-
-  if (missingField) {
-    res.status(400).json({ message: `${missingField[0]} is required.` })
-    return
-  }
-
-  if (!req.files?.length) {
-    res.status(400).json({ message: 'At least one product image is required.' })
-    return
-  }
-
-  const product = {
-    workerId: workerId.trim(),
-    productId: productId.trim(),
-    category,
-    productName: productName.trim(),
-    price: Number(price),
-    availableQuantity: Number(availableQuantity),
-    productDescription: productDescription.trim(),
-    imageCount: req.files.length,
-  }
-
-  if (!Number.isFinite(product.price) || product.price < 0) {
-    res.status(400).json({ message: 'Price must be a valid non-negative number.' })
-    return
-  }
-
-  if (!Number.isInteger(product.availableQuantity) || product.availableQuantity < 0) {
-    res.status(400).json({ message: 'Available quantity must be a non-negative whole number.' })
-    return
-  }
-
-  res.status(201).json({
-    message: 'Product received successfully. It is not saved because the database is not connected yet.',
-    product,
-  })
 }
