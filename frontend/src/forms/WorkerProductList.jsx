@@ -7,42 +7,51 @@ const uploadBaseUrl = 'http://localhost:3000/uploads/'
 
 export default function WorkerProductList({ adminView = false }) {
   const [category, setCategory] = useState('')
+  const [enteredWorkerId, setEnteredWorkerId] = useState('')
   const [products, setProducts] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
+  const [verifiedWorkerId, setVerifiedWorkerId] = useState('')
   const { state } = useLocation()
-  const workerId = state?.workerId
+  const workerId = adminView ? enteredWorkerId.trim() : state?.workerId
 
   useEffect(() => {
-    let isMounted = true
+    setProducts([])
+    setError('')
+    setCategory('')
+    setVerifiedWorkerId('')
 
-    async function loadProducts() {
+    if (!workerId) {
+      setIsLoading(false)
+      return undefined
+    }
+
+    const controller = new AbortController()
+    setIsLoading(true)
+    const timeout = window.setTimeout(async () => {
       try {
-        const { data } = await fetchProducts()
-        if (isMounted) {
-          setProducts(data.products || [])
-        }
+        const { data } = await fetchProducts(workerId, controller.signal)
+        setProducts(data.products || [])
+        setVerifiedWorkerId(workerId)
       } catch (requestError) {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setError(requestError.response?.data?.message || requestError.message || 'Unable to load products.')
         }
       } finally {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setIsLoading(false)
         }
       }
-    }
-
-    loadProducts()
+    }, adminView ? 400 : 0)
 
     return () => {
-      isMounted = false
+      window.clearTimeout(timeout)
+      controller.abort()
     }
-  }, [])
+  }, [adminView, workerId])
 
   const visibleProducts = products.filter((product) => (
-    (!category || product.category === category) &&
-    (adminView || (workerId && product.workerId === workerId))
+    !category || product.category === category
   ))
 
   const listContent = (
@@ -51,31 +60,54 @@ export default function WorkerProductList({ adminView = false }) {
         <p className="eyebrow">{adminView ? 'Administration' : 'Inventory'}</p>
         <h1>{adminView ? 'Product list' : 'Your product list'}</h1>
         <p className="product-form-copy">
-          {adminView ? 'Browse products from all categories.' : 'Choose a category to view products.'}
+          {adminView
+            ? 'Enter a worker ID to verify the worker and view their products.'
+            : 'Choose a category to view your products.'}
         </p>
 
-        <div className="product-field">
-          <label htmlFor={adminView ? 'admin-product-category' : 'worker-product-category'}>Category</label>
-          <select
-            id={adminView ? 'admin-product-category' : 'worker-product-category'}
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-          >
-            <option value="">All categories</option>
-            {productCategories.map((productCategory) => (
-              <option key={productCategory} value={productCategory}>
-                {productCategory}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {isLoading && <p className="worker-product-list-state" role="status">Loading products...</p>}
-        {!isLoading && error && <p className="form-error" role="alert">{error}</p>}
-        {!isLoading && !error && visibleProducts.length === 0 && (
-          <p className="worker-product-list-state" role="status">No products found.</p>
+        {adminView && (
+          <div className="product-field">
+            <label htmlFor="admin-worker-id">Worker ID</label>
+            <input
+              id="admin-worker-id"
+              type="text"
+              value={enteredWorkerId}
+              onChange={(event) => setEnteredWorkerId(event.target.value)}
+              placeholder="Enter worker ID"
+              autoComplete="off"
+            />
+            {isLoading && <span className="worker-product-list-state" role="status">Checking worker ID...</span>}
+            {!isLoading && error && <span className="form-error" role="alert">{error}</span>}
+            {!workerId && <span className="product-form-copy">Start typing a worker ID to check it.</span>}
+          </div>
         )}
-        {!isLoading && !error && visibleProducts.length > 0 && (
+
+        {(!adminView || verifiedWorkerId === workerId) && (
+          <div className="product-field">
+            <label htmlFor={adminView ? 'admin-product-category' : 'worker-product-category'}>Category</label>
+            <select
+              id={adminView ? 'admin-product-category' : 'worker-product-category'}
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+              disabled={isLoading || Boolean(error)}
+            >
+              <option value="">All categories</option>
+              {productCategories.map((productCategory) => (
+                <option key={productCategory} value={productCategory}>
+                  {productCategory}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {!adminView && isLoading && <p className="worker-product-list-state" role="status">Loading products...</p>}
+        {!adminView && error && <p className="form-error" role="alert">{error}</p>}
+        {!isLoading && !error && verifiedWorkerId === workerId && visibleProducts.length === 0 && (
+          <p className="worker-product-list-state" role="status">No products found for this worker.</p>
+        )}
+        {!isLoading && !error && visibleProducts.length > 0 &&
+          (!adminView || verifiedWorkerId === workerId) && (
           <div className="product-list-grid">
             {visibleProducts.map((product) => (
               <article className="product-list-card" key={product._id}>
@@ -103,7 +135,7 @@ export default function WorkerProductList({ adminView = false }) {
           </div>
         )}
       </div>
-      </section>
+    </section>
   )
 
   return adminView ? listContent : (

@@ -4,8 +4,11 @@ export async function addProductAxiosFunction(data) {
   return axios.post('http://localhost:3000/add_product', data)
 }
 
-export async function fetchProducts() {
-  return axios.get('http://localhost:3000/products')
+export async function fetchProducts(workerId, signal) {
+  return axios.get('http://localhost:3000/products', {
+    params: workerId ? { workerId } : undefined,
+    signal,
+  })
 }
 
 export async function fetchWorkers() {

@@ -11,7 +11,25 @@ const productCategories = [
 
 export async function getProducts(req, res) {
   try {
-    const products = await Product.find().sort({ _id: -1 }).lean()
+    const workerId = req.query.workerId
+    let productFilter = {}
+
+    if (workerId !== undefined) {
+      if (typeof workerId !== 'string' || !workerId.trim()) {
+        return res.status(400).json({ message: 'Enter a valid worker ID.' })
+      }
+
+      const worker = await Worker.findOne({ workerId: workerId.trim() }).select('workerId')
+      if (!worker) {
+        return res.status(404).json({
+          message: 'No such worker found. Please enter a valid worker ID.',
+        })
+      }
+
+      productFilter = { workerId: worker.workerId }
+    }
+
+    const products = await Product.find(productFilter).sort({ _id: -1 }).lean()
     const workerIds = [...new Set(products.map((product) => product.workerId).filter(Boolean))]
     const workers = await Worker.find({ workerId: { $in: workerIds } })
       .select('workerId name')
