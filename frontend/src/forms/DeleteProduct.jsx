@@ -4,8 +4,10 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
 import productCategories from '../constants/productCategories.js'
+import { deleteProduct } from '../services/api.js'
 
 const deleteProductSchema = z.object({
+  workerId: z.string().trim().min(1, 'Worker ID is required'),
   productId: z
     .string()
     .trim()
@@ -16,6 +18,8 @@ const deleteProductSchema = z.object({
 
 export default function DeleteProduct() {
   const [notice, setNotice] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const {
     register,
     handleSubmit,
@@ -26,8 +30,18 @@ export default function DeleteProduct() {
     reValidateMode: 'onSubmit',
   })
 
-  function submitProduct() {
-    setNotice('This frontend form does not delete products.')
+  async function submitProduct(data) {
+    setNotice('')
+    setSubmitError('')
+    setIsSubmitting(true)
+    try {
+      const { data: result } = await deleteProduct(data)
+      setNotice(result.message || 'Product deleted successfully.')
+    } catch (error) {
+      setSubmitError(error.response?.data?.message || error.message || 'Unable to delete product.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -40,9 +54,25 @@ export default function DeleteProduct() {
         <div className="product-form-content">
           <p className="eyebrow">Inventory</p>
           <h1>Delete product</h1>
-          <p className="product-form-copy">Enter the product details to prepare a deletion request.</p>
+          <p className="product-form-copy">Enter your worker ID and the product details to delete your product.</p>
 
           <form onSubmit={handleSubmit(submitProduct)} noValidate>
+            <div className="product-field">
+              <label htmlFor="delete-worker-id">Worker ID</label>
+              <input
+                id="delete-worker-id"
+                type="text"
+                placeholder="Enter your worker ID"
+                aria-invalid={Boolean(errors.workerId)}
+                aria-describedby={errors.workerId ? 'delete-worker-id-error' : undefined}
+                {...register('workerId')}
+              />
+              {errors.workerId && (
+                <span className="form-error" id="delete-worker-id-error" role="alert">
+                  {errors.workerId.message}
+                </span>
+              )}
+            </div>
             <div className="product-field">
               <label htmlFor="delete-product-id">Product ID</label>
               <input
@@ -81,7 +111,10 @@ export default function DeleteProduct() {
             </div>
 
             {notice && <p className="form-notice" role="status">{notice}</p>}
-            <button className="product-submit" type="submit">Delete product</button>
+            {submitError && <p className="form-error" role="alert">{submitError}</p>}
+            <button className="product-submit" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? 'Deleting product...' : 'Delete product'}
+            </button>
           </form>
         </div>
       </section>

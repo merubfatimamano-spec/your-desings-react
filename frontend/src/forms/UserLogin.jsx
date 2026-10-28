@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { loginCustomer, registerCustomer } from '../services/api.js'
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
@@ -21,6 +22,8 @@ const registerSchema = z.object({
 export default function UserLogin() {
   const [mode, setMode] = useState(null)
   const [notice, setNotice] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const isSignUp = mode === 'signup'
   const {
     register,
@@ -37,13 +40,28 @@ export default function UserLogin() {
   function changeMode(nextMode) {
     setMode(nextMode)
     setNotice('')
+    setSubmitError('')
     reset()
   }
 
-  function submit() {
-    setNotice(isSignUp
-      ? 'Your details are valid. Account creation is not connected to a service yet.'
-      : 'Your details are valid. Customer sign-in is not connected to a service yet.')
+  async function submit(data) {
+    setNotice('')
+    setSubmitError('')
+    setIsSubmitting(true)
+    try {
+      const { data: result } = isSignUp
+        ? await registerCustomer(data)
+        : await loginCustomer(data)
+      setNotice(result.message || (isSignUp ? 'Account created successfully.' : 'Signed in successfully.'))
+      if (isSignUp) {
+        setMode('signin')
+        reset({ email: data.email, password: '' })
+      }
+    } catch (error) {
+      setSubmitError(error.response?.data?.message || error.message || 'Unable to submit your account details.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -98,7 +116,10 @@ export default function UserLogin() {
               <input id="customer-password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} placeholder={isSignUp ? 'Create a password' : 'Enter your password'} aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'customer-password-error' : undefined} {...register('password')} />
               {errors.password && <span className="form-error" id="customer-password-error" role="alert">{errors.password.message}</span>}
               {notice && <p className="form-notice" role="status">{notice}</p>}
-              <button className="login-submit" type="submit">{isSignUp ? 'Create account' : 'Sign in'}</button>
+              {submitError && <p className="form-error" role="alert">{submitError}</p>}
+              <button className="login-submit" type="submit" disabled={isSubmitting}>
+                {isSubmitting ? 'Please wait...' : isSignUp ? 'Create account' : 'Sign in'}
+              </button>
             </form>
           </>
         )}

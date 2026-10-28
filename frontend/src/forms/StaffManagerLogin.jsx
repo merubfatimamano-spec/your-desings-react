@@ -25,6 +25,7 @@ export default function StaffManagerLogin() {
       description="Coordinate staff access, shifts, and team assignments."
       fields={fields}
       variant="staff"
+      role="staff-manager"
     />
   )
 }

@@ -24,6 +24,7 @@ export default function InventoryManagerLogin() {
       description="Review stock levels, materials, and inventory movements."
       fields={fields}
       variant="inventory"
+      role="inventory-manager"
     />
   )
 }

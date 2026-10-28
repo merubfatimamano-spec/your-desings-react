@@ -19,6 +19,7 @@ import UpdateProduct from './forms/UpdateProduct.jsx'
 import WorkerProductList from './forms/WorkerProductList.jsx'
 import RiderLogin from './forms/RiderLogin.jsx'
 import AdminSite from './forms/AdminSite.jsx'
+import AdminView from './forms/AdminView.jsx'
 
 function LandingPage() {
   return (
@@ -86,6 +87,8 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/customer" element={<UserLogin />} />
       <Route path="/admin" element={<AdminSite />} />
+      <Route path="/admin/view" element={<Navigate to="/admin/view/products" replace />} />
+      <Route path="/admin/view/:section" element={<AdminView />} />
       <Route path="/admin/add-product" element={<Navigate to="/worker/product-management" replace />} />
       <Route path="/login/admin" element={<AdminLogin />} />
       <Route path="/login/user" element={<UserLogin />} />

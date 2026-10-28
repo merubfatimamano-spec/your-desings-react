@@ -26,6 +26,7 @@ export default function AdminLogin() {
       description="Sign in to manage platform operations and access reports."
       fields={fields}
       variant="admin"
+      role="admin"
     />
   )
 }

@@ -16,6 +16,7 @@ export default function StoreManagerLogin() {
       description="Manage store operations, orders, and customer activity."
       fields={fields}
       variant="store"
+      role="store-manager"
     />
   )
 }

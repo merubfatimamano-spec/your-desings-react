@@ -4,8 +4,7 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
 import { addProductAxiosFunction } from '../services/api.js'
-
-const categories = ['Women Wear', 'Hand Embroidery', 'Men’s Wear', 'Western Wear', 'Bridal and Groom']
+import productCategories from '../constants/productCategories.js'
 
 const productSchema = z.object({
   workerId: z.string().trim().min(1, 'Worker ID is required'),
@@ -62,7 +61,11 @@ export default function AddProduct({ embedded = false }) {
     })
 
     try {
-      const { data: result } = await addProductAxiosFunction(formData)
+      const response = await addProductAxiosFunction(formData)
+      if (response.status < 200 || response.status >= 300) {
+        throw new Error('Unable to submit the product.')
+      }
+      const result = response.data
       setNotice(result.message || 'Product added successfully.')
       reset()
     } catch (error) {
@@ -109,7 +112,7 @@ export default function AddProduct({ embedded = false }) {
             <label htmlFor="category">Category</label>
             <select id="category" aria-invalid={Boolean(errors.category)} aria-describedby={errors.category ? 'category-error' : undefined} {...register('category')}>
               <option value="">Choose a category</option>
-              {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+              {productCategories.map((category) => <option key={category} value={category}>{category}</option>)}
             </select>
             {errors.category && <span className="form-error" id="category-error" role="alert">{errors.category.message}</span>}
           </div>

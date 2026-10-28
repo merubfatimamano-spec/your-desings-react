@@ -3,9 +3,12 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
+import { loginStaff } from '../services/api.js'
 
-export default function CredentialLogin({ eyebrow, title, description, fields, variant }) {
+export default function CredentialLogin({ eyebrow, title, description, fields, variant, role }) {
   const [notice, setNotice] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const schema = z.object(Object.fromEntries(fields.map((field) => [
     field.name,
     field.type === 'email'
@@ -29,8 +32,37 @@ export default function CredentialLogin({ eyebrow, title, description, fields, v
     reValidateMode: 'onSubmit',
   })
 
-  function submit() {
-    setNotice('Your details are valid. Sign-in is not connected to an account service yet.')
+  async function submit(values) {
+    setNotice('')
+    setSubmitError('')
+    setIsSubmitting(true)
+
+    const identityField = fields.find((field) => field.name !== 'password' && field.type !== 'email')
+    const emailField = fields.find((field) => field.type === 'email')
+    const extraField = fields.find((field) => (
+      field.name !== 'password' &&
+      field !== identityField &&
+      field !== emailField &&
+      field.name !== 'securityCode'
+    ))
+
+    try {
+      const { data } = await loginStaff({
+        role,
+        identifierField: identityField.name,
+        identifier: values[identityField.name],
+        email: values[emailField.name],
+        extraField: extraField?.name || '',
+        extraValue: extraField ? values[extraField.name] : '',
+        securityCode: values.securityCode,
+        password: values.password,
+      })
+      setNotice(data.message || 'Signed in successfully.')
+    } catch (error) {
+      setSubmitError(error.response?.data?.message || error.message || 'Unable to sign in.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -77,7 +109,10 @@ export default function CredentialLogin({ eyebrow, title, description, fields, v
             )
           })}
           {notice && <p className="form-notice" role="status">{notice}</p>}
-          <button className="login-submit" type="submit">Login</button>
+          {submitError && <p className="form-error" role="alert">{submitError}</p>}
+          <button className="login-submit" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Signing in...' : 'Login'}
+          </button>
         </form>
       </section>
     </main>

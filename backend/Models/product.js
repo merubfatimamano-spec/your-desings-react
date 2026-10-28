@@ -1,5 +1,13 @@
 import mongoose from 'mongoose'
 
+const productCategories = [
+  'Women Wear',
+  'Hand Embroidery',
+  'Men’s Wear',
+  'Western Wear',
+  'Bridal and Groom',
+]
+
 const productSchema = new mongoose.Schema({
   workerId: {
     type: String,
@@ -16,6 +24,7 @@ const productSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true,
+    enum: productCategories,
   },
   productName: {
     type: String,
@@ -37,6 +46,10 @@ const productSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true,
+  },
+  productImages: {
+    type: [String],
+    default: [],
   },
 })
 

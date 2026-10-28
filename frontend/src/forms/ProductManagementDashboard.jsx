@@ -27,7 +27,7 @@ export default function ProductManagementDashboard() {
       </section>
       <nav className="container admin-forms" aria-label="Product management options">
         {productOptions.map(([label, path]) => (
-          <Link className="admin-form-link" key={path} to={path}>
+          <Link className="admin-form-link" key={path} to={path} state={workerId ? { workerId } : undefined}>
             <span>{label}</span>
             <span aria-hidden="true">→</span>
           </Link>

@@ -24,6 +24,7 @@ export default function OrderManagerLogin() {
       description="Track incoming orders and coordinate fulfillment."
       fields={fields}
       variant="orders"
+      role="order-manager"
     />
   )
 }

@@ -1,23 +1,41 @@
-
 import cors from 'cors'
 import express from 'express'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import productRoutes from './routes/productRoutes.js'
+import directoryRoutes from './routes/directoryRoutes.js'
+import authRoutes from './routes/authRoutes.js'
+import upload from './middleware/upload.js'
+import {
+  deleteProduct,
+  getProducts,
+  updateProduct,
+} from './controller/productController.js'
 import connectDB from './connection.js'
 
 const app = express()
 
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
 app.use(cors({ origin: 'http://localhost:5173' }))
 app.use(express.json())
 
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
+
 app.use('/add_product', productRoutes)
+app.get('/products', getProducts)
+app.put('/products/:productId', upload.array('productImages'), updateProduct)
+app.delete('/products/:productId', deleteProduct)
+app.use('/', directoryRoutes)
+app.use('/auth', authRoutes)
 
 app.use((error, req, res, next) => {
   console.error(error)
 
   if (res.headersSent) {
-    next(error)
-    return
+    return next(error)
   }
 
   const status =
@@ -27,7 +45,9 @@ app.use((error, req, res, next) => {
       : 500
 
   res.status(status).json({
-    message: error.message || 'An unexpected server error occurred.'
+    message: status === 400
+      ? error.message || 'Invalid request.'
+      : 'An unexpected server error occurred.',
   })
 })
 

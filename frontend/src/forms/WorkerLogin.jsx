@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
+import { loginWorker, registerWorker } from '../services/api.js'
 
 const categories = ['Tailoring', 'Embroidery', 'Design', 'Other']
 
@@ -37,6 +38,8 @@ function Field({ id, label, error, children }) {
 export default function WorkerLogin() {
   const [mode, setMode] = useState('login')
   const [notice, setNotice] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const navigate = useNavigate()
   const isRegister = mode === 'register'
   const {
@@ -54,15 +57,36 @@ export default function WorkerLogin() {
   function changeMode(nextMode) {
     setMode(nextMode)
     setNotice('')
+    setSubmitError('')
     reset()
   }
 
-  function submit(data) {
+  async function submit(data) {
+    setNotice('')
+    setSubmitError('')
     if (isRegister) {
-      setNotice('Your details are valid. Account registration is not connected to a service yet.')
+      setIsSubmitting(true)
+      try {
+        const { data: result } = await registerWorker(data)
+        setNotice(result.message || 'Worker profile created successfully.')
+        reset()
+      } catch (error) {
+        setSubmitError(error.response?.data?.message || error.message || 'Unable to create worker profile.')
+      } finally {
+        setIsSubmitting(false)
+      }
       return
     }
-    navigate('/worker/product-management', { state: { workerId: data.workerId } })
+    setIsSubmitting(true)
+    try {
+      const { data: result } = await loginWorker(data)
+      setNotice(result.message || 'Signed in successfully.')
+      navigate('/worker/product-management', { state: { workerId: result.worker.workerId } })
+    } catch (error) {
+      setSubmitError(error.response?.data?.message || error.message || 'Unable to sign in.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -146,7 +170,10 @@ export default function WorkerLogin() {
               </>
             )}
             {notice && <p className="form-notice" role="status">{notice}</p>}
-            <button className="worker-submit" type="submit">{isRegister ? 'Create worker profile' : 'Open worker dashboard'}</button>
+            {submitError && <p className="form-error" role="alert">{submitError}</p>}
+            <button className="worker-submit" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? 'Please wait...' : isRegister ? 'Create worker profile' : 'Open worker dashboard'}
+            </button>
           </form>
         </section>
       </div>

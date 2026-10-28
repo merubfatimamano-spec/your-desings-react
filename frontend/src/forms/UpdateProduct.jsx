@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom'
 import productCategories from '../constants/productCategories.js'
+import { updateProduct } from '../services/api.js'
 
 const updateProductSchema = z.object({
   workerId: z.string().trim().min(1, 'Worker ID is required'),
@@ -32,6 +33,8 @@ const updateProductSchema = z.object({
 
 export default function UpdateProduct() {
   const [notice, setNotice] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const {
     register,
     handleSubmit,
@@ -42,8 +45,18 @@ export default function UpdateProduct() {
     reValidateMode: 'onSubmit',
   })
 
-  function submitProduct() {
-    setNotice('This frontend form does not update products.')
+  async function submitProduct(data) {
+    setNotice('')
+    setSubmitError('')
+    setIsSubmitting(true)
+    try {
+      const { data: result } = await updateProduct(data)
+      setNotice(result.message || 'Product updated successfully.')
+    } catch (error) {
+      setSubmitError(error.response?.data?.message || error.message || 'Unable to update product.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -204,7 +217,10 @@ export default function UpdateProduct() {
             </div>
 
             {notice && <p className="form-notice" role="status">{notice}</p>}
-            <button className="product-submit" type="submit">Update product</button>
+            {submitError && <p className="form-error" role="alert">{submitError}</p>}
+            <button className="product-submit" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? 'Updating product...' : 'Update product'}
+            </button>
           </form>
         </div>
       </section>

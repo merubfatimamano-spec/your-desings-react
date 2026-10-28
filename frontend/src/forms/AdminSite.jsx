@@ -15,7 +15,10 @@ export default function AdminSite() {
     <main className="admin-page">
       <header className="login-header">
         <Link className="brand" to="/">Your Designs</Link>
-        <Link className="back-link" to="/">Back to home</Link>
+        <nav className="worker-login-nav" aria-label="Admin navigation">
+          <Link className="back-link" to="/admin/view">View</Link>
+          <Link className="back-link" to="/">Back to home</Link>
+        </nav>
       </header>
       <section className="admin-heading container">
         <p className="eyebrow">Administration</p>

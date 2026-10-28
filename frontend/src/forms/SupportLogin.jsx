@@ -24,6 +24,7 @@ export default function SupportLogin() {
       description="Access customer requests and support conversations."
       fields={fields}
       variant="support"
+      role="support"
     />
   )
 }
