@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "node api.js",
-    "dev": "node --watch api.js"
+    "dev": "node --watch api.js",
+    "create:staff": "node scripts/createStaffAccount.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

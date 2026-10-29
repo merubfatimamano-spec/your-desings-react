@@ -16,10 +16,25 @@ import connectDB from './connection.js'
 
 const app = express()
 
+
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }))
+const configuredOrigins = (process.env.FRONTEND_ORIGIN || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+
+app.use(cors({
+  origin(origin, callback) {
+    const isLocalDevelopmentOrigin = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin || '')
+    if (!origin || configuredOrigins.includes(origin) || isLocalDevelopmentOrigin) {
+      return callback(null, true)
+    }
+
+    return callback(new Error(`Origin is not allowed by CORS: ${origin}`))
+  },
+}))
 app.use(express.json())
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')))

@@ -146,7 +146,7 @@ export async function loginRider(req, res) {
 }
 
 export async function loginStaff(req, res) {
-  const { role, identifierField, identifier, email, extraField, extraValue, securityCode, password } = req.body || {}
+  const { role, identifierField, identifier, email, phone, extraField, extraValue, securityCode, password } = req.body || {}
 
   if (!staffRoles.includes(role) ||
       [identifierField, identifier, email, password].some((value) => typeof value !== 'string' || !value.trim())) {
@@ -159,6 +159,7 @@ export async function loginStaff(req, res) {
       identifierField,
       identifier: identifier.trim(),
       email: email.trim().toLowerCase(),
+      ...(typeof phone === 'string' ? { phone: phone.trim() } : {}),
       extraField: extraField || '',
       extraValue: extraValue || '',
     }).select('+password +securityCodeHash')

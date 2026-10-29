@@ -2,6 +2,18 @@ import axios from 'axios'
 
 const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
 
+export function getApiErrorMessage(error, fallback) {
+  if (error?.response?.data?.message) {
+    return error.response.data.message
+  }
+
+  if (error?.request) {
+    return 'Cannot reach the server. Check that the backend is running and VITE_API_URL is correct.'
+  }
+
+  return error?.message || fallback
+}
+
 export async function addProductAxiosFunction(data) {
   return axios.post(`${apiBaseUrl}/add_product`, data)
 }

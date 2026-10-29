@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
-import { loginRider, registerRider } from '../services/api.js'
+import { getApiErrorMessage, loginRider, registerRider } from '../services/api.js'
 
 const vehicleTypes = [
   { value: 'motorcycle', label: 'Motorcycle' },
@@ -56,13 +56,13 @@ export default function RiderLogin() {
     if (!isRegister) {
       setIsSubmitting(true)
       try {
-        await loginRider(data)
+        const { data: result } = await loginRider(data)
         navigate('/login/success', {
           replace: true,
-          state: { authenticated: true },
+          state: { authenticated: true, role: 'rider', name: result.rider?.name },
         })
       } catch (error) {
-        setSubmitError(error.response?.data?.message || error.message || 'Unable to sign in.')
+        setSubmitError(getApiErrorMessage(error, 'Unable to sign in.'))
       } finally {
         setIsSubmitting(false)
       }
@@ -75,7 +75,7 @@ export default function RiderLogin() {
       setNotice(result.message || 'Rider profile created successfully.')
       reset()
     } catch (error) {
-      setSubmitError(error.response?.data?.message || error.message || 'Unable to create rider profile.')
+      setSubmitError(getApiErrorMessage(error, 'Unable to create rider profile.'))
     } finally {
       setIsSubmitting(false)
     }

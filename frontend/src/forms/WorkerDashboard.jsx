@@ -1,5 +1,5 @@
-import WorkerLogin from './WorkerLogin.jsx'
+import ProductManagementDashboard from './ProductManagementDashboard.jsx'
 
 export default function WorkerDashboard() {
-  return <WorkerLogin />
+  return <ProductManagementDashboard />
 }

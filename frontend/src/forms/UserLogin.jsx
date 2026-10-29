@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { loginCustomer, registerCustomer } from '../services/api.js'
+import { getApiErrorMessage, loginCustomer, registerCustomer } from '../services/api.js'
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
@@ -60,11 +60,11 @@ export default function UserLogin() {
       } else {
         navigate('/login/success', {
           replace: true,
-          state: { authenticated: true },
+          state: { authenticated: true, role: 'customer', name: result.customer?.name },
         })
       }
     } catch (error) {
-      setSubmitError(error.response?.data?.message || error.message || 'Unable to submit your account details.')
+      setSubmitError(getApiErrorMessage(error, 'Unable to submit your account details.'))
     } finally {
       setIsSubmitting(false)
     }

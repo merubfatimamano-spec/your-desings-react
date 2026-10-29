@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
-import { loginStaff } from '../services/api.js'
+import { getApiErrorMessage, loginStaff } from '../services/api.js'
 
 export default function CredentialLogin({ eyebrow, title, description, fields, variant, role }) {
   const [submitError, setSubmitError] = useState('')
@@ -46,11 +46,12 @@ export default function CredentialLogin({ eyebrow, title, description, fields, v
     ))
 
     try {
-      await loginStaff({
+      const { data: result } = await loginStaff({
         role,
         identifierField: identityField.name,
         identifier: values[identityField.name],
         email: values[emailField.name],
+        ...(values.phone ? { phone: values.phone } : {}),
         extraField: extraField?.name || '',
         extraValue: extraField ? values[extraField.name] : '',
         securityCode: values.securityCode,
@@ -58,10 +59,10 @@ export default function CredentialLogin({ eyebrow, title, description, fields, v
       })
       navigate('/login/success', {
         replace: true,
-        state: { authenticated: true },
+        state: { authenticated: true, role: result.account.role },
       })
     } catch (error) {
-      setSubmitError(error.response?.data?.message || error.message || 'Unable to sign in.')
+      setSubmitError(getApiErrorMessage(error, 'Unable to sign in.'))
     } finally {
       setIsSubmitting(false)
     }

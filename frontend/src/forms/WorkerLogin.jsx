@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
-import { loginWorker, registerWorker } from '../services/api.js'
+import { getApiErrorMessage, loginWorker, registerWorker } from '../services/api.js'
 
 const categories = ['Tailoring', 'Embroidery', 'Design', 'Other']
 
@@ -71,7 +71,7 @@ export default function WorkerLogin() {
         setNotice(result.message || 'Worker profile created successfully.')
         reset()
       } catch (error) {
-        setSubmitError(error.response?.data?.message || error.message || 'Unable to create worker profile.')
+        setSubmitError(getApiErrorMessage(error, 'Unable to create worker profile.'))
       } finally {
         setIsSubmitting(false)
       }
@@ -82,10 +82,10 @@ export default function WorkerLogin() {
       await loginWorker(data)
       navigate('/login/success', {
         replace: true,
-        state: { authenticated: true },
+        state: { authenticated: true, role: 'worker' },
       })
     } catch (error) {
-      setSubmitError(error.response?.data?.message || error.message || 'Unable to sign in.')
+      setSubmitError(getApiErrorMessage(error, 'Unable to sign in.'))
     } finally {
       setIsSubmitting(false)
     }

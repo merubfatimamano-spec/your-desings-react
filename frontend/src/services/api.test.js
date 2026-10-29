@@ -17,6 +17,7 @@ import {
   fetchProducts,
   fetchRiders,
   fetchWorkers,
+  getApiErrorMessage,
   loginCustomer,
   loginRider,
   loginStaff,
@@ -36,6 +37,13 @@ describe('frontend API requests', () => {
     axios.get.mockResolvedValue({ data: { message: 'ok' } })
     axios.post.mockResolvedValue({ data: { message: 'ok' } })
     axios.put.mockResolvedValue({ data: { message: 'ok' } })
+  })
+
+  it('explains unreachable API requests and preserves backend validation messages', () => {
+    expect(getApiErrorMessage({ request: {} }, 'Fallback message')).toMatch(/backend is running/)
+    expect(getApiErrorMessage({ response: { data: { message: 'Invalid details.' } } }, 'Fallback message'))
+      .toBe('Invalid details.')
+    expect(getApiErrorMessage(new Error('Unexpected error.'), 'Fallback message')).toBe('Unexpected error.')
   })
 
   it('uses the existing customer, worker, rider, and staff authentication routes', async () => {

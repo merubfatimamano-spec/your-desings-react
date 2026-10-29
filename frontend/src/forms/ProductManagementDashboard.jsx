@@ -4,7 +4,6 @@ const productOptions = [
   ['Add Product', '/worker/add-product'],
   ['Delete Product', '/worker/delete-product'],
   ['Update Product', '/worker/update-product'],
-  ['View Your Product List', '/worker/products'],
 ]
 
 export default function ProductManagementDashboard() {

@@ -14,6 +14,7 @@ const staffAccountSchema = new mongoose.Schema({
   identifierField: { type: String, required: true, trim: true },
   identifier: { type: String, required: true, trim: true },
   email: { type: String, required: true, trim: true, lowercase: true },
+  phone: { type: String, trim: true },
   extraField: { type: String, trim: true },
   extraValue: { type: String, trim: true },
   password: { type: String, required: true, select: false },
