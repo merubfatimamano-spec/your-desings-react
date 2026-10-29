@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { loginRider, registerRider } from '../services/api.js'
 
 const vehicleTypes = [
@@ -25,6 +25,7 @@ const registerSchema = loginSchema.extend({
 })
 
 export default function RiderLogin() {
+  const navigate = useNavigate()
   const [isRegister, setIsRegister] = useState(false)
   const [notice, setNotice] = useState('')
   const [submitError, setSubmitError] = useState('')
@@ -55,8 +56,11 @@ export default function RiderLogin() {
     if (!isRegister) {
       setIsSubmitting(true)
       try {
-        const { data: result } = await loginRider(data)
-        setNotice(result.message || 'Signed in successfully.')
+        await loginRider(data)
+        navigate('/login/success', {
+          replace: true,
+          state: { authenticated: true },
+        })
       } catch (error) {
         setSubmitError(error.response?.data?.message || error.message || 'Unable to sign in.')
       } finally {

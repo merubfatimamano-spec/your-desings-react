@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import productCategories from '../constants/productCategories.js'
 import { fetchProducts } from '../services/api.js'
 
-const uploadBaseUrl = 'http://localhost:3000/uploads/'
+const uploadBaseUrl = `${(import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')}/uploads/`
 
 export default function WorkerProductList({ adminView = false }) {
   const [category, setCategory] = useState('')

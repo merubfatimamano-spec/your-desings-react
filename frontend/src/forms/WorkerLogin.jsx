@@ -79,9 +79,11 @@ export default function WorkerLogin() {
     }
     setIsSubmitting(true)
     try {
-      const { data: result } = await loginWorker(data)
-      setNotice(result.message || 'Signed in successfully.')
-      navigate('/worker/product-management', { state: { workerId: result.worker.workerId } })
+      await loginWorker(data)
+      navigate('/login/success', {
+        replace: true,
+        state: { authenticated: true },
+      })
     } catch (error) {
       setSubmitError(error.response?.data?.message || error.message || 'Unable to sign in.')
     } finally {

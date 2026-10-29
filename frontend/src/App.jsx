@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import HowItWorks from './components/HowItWorks.jsx'
@@ -81,6 +81,11 @@ function LandingPage() {
   )
 }
 
+function LoginSuccessPage() {
+  const { state } = useLocation()
+  return state?.authenticated ? null : <Navigate to="/" replace />
+}
+
 export default function App() {
   return (
     <Routes>
@@ -105,6 +110,7 @@ export default function App() {
       <Route path="/worker/update-product" element={<UpdateProduct />} />
       <Route path="/worker/products" element={<WorkerProductList />} />
       <Route path="/login/rider" element={<RiderLogin />} />
+      <Route path="/login/success" element={<LoginSuccessPage />} />
       <Route path="*" element={<LandingPage />} />
     </Routes>
   )

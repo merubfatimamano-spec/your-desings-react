@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs'
 import StaffAccount from '../Models/staffAccount.js'
 import connectDB from '../connection.js'
 
-const demoPassword = 'YourDesigns@2026'
+const demoPassword = '#sym:demoPassword'
 const demoAccounts = [
   {
     role: 'admin',
@@ -12,6 +12,7 @@ const demoAccounts = [
     extraField: 'adminDepartment',
     extraValue: 'operations',
     securityCode: 'AdminDemo2026',
+    password: demoPassword,
   },
   {
     role: 'store-manager',

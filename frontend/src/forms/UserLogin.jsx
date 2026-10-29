@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -20,6 +20,7 @@ const registerSchema = z.object({
 })
 
 export default function UserLogin() {
+  const navigate = useNavigate()
   const [mode, setMode] = useState(null)
   const [notice, setNotice] = useState('')
   const [submitError, setSubmitError] = useState('')
@@ -56,6 +57,11 @@ export default function UserLogin() {
       if (isSignUp) {
         setMode('signin')
         reset({ email: data.email, password: '' })
+      } else {
+        navigate('/login/success', {
+          replace: true,
+          state: { authenticated: true },
+        })
       }
     } catch (error) {
       setSubmitError(error.response?.data?.message || error.message || 'Unable to submit your account details.')

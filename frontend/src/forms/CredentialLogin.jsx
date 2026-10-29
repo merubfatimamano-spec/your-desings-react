@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { loginStaff } from '../services/api.js'
 
 export default function CredentialLogin({ eyebrow, title, description, fields, variant, role }) {
-  const [notice, setNotice] = useState('')
   const [submitError, setSubmitError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const navigate = useNavigate()
   const schema = z.object(Object.fromEntries(fields.map((field) => [
     field.name,
     field.type === 'email'
@@ -33,7 +33,6 @@ export default function CredentialLogin({ eyebrow, title, description, fields, v
   })
 
   async function submit(values) {
-    setNotice('')
     setSubmitError('')
     setIsSubmitting(true)
 
@@ -47,7 +46,7 @@ export default function CredentialLogin({ eyebrow, title, description, fields, v
     ))
 
     try {
-      const { data } = await loginStaff({
+      await loginStaff({
         role,
         identifierField: identityField.name,
         identifier: values[identityField.name],
@@ -57,7 +56,10 @@ export default function CredentialLogin({ eyebrow, title, description, fields, v
         securityCode: values.securityCode,
         password: values.password,
       })
-      setNotice(data.message || 'Signed in successfully.')
+      navigate('/login/success', {
+        replace: true,
+        state: { authenticated: true },
+      })
     } catch (error) {
       setSubmitError(error.response?.data?.message || error.message || 'Unable to sign in.')
     } finally {
@@ -108,7 +110,6 @@ export default function CredentialLogin({ eyebrow, title, description, fields, v
               </div>
             )
           })}
-          {notice && <p className="form-notice" role="status">{notice}</p>}
           {submitError && <p className="form-error" role="alert">{submitError}</p>}
           <button className="login-submit" type="submit" disabled={isSubmitting}>
             {isSubmitting ? 'Signing in...' : 'Login'}

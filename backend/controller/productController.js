@@ -196,7 +196,7 @@ export async function updateProduct(req, res) {
     }
 
     const product = await Product.findOneAndUpdate(
-      { productId: productId.trim(), workerId: workerId.trim(), category: category.trim() },
+      { productId: productId.trim(), workerId: workerId.trim() },
       changes,
       { new: true, runValidators: true },
     )

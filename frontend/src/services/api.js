@@ -1,50 +1,52 @@
 import axios from 'axios'
 
+const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
+
 export async function addProductAxiosFunction(data) {
-  return axios.post('http://localhost:3000/add_product', data)
+  return axios.post(`${apiBaseUrl}/add_product`, data)
 }
 
 export async function fetchProducts(workerId, signal) {
-  return axios.get('http://localhost:3000/products', {
+  return axios.get(`${apiBaseUrl}/products`, {
     params: workerId ? { workerId } : undefined,
     signal,
   })
 }
 
 export async function fetchWorkers() {
-  return axios.get('http://localhost:3000/workers')
+  return axios.get(`${apiBaseUrl}/workers`)
 }
 
 export async function fetchRiders() {
-  return axios.get('http://localhost:3000/riders')
+  return axios.get(`${apiBaseUrl}/riders`)
 }
 
 export async function registerWorker(data) {
-  return axios.post('http://localhost:3000/workers', data)
+  return axios.post(`${apiBaseUrl}/workers`, data)
 }
 
 export async function registerRider(data) {
-  return axios.post('http://localhost:3000/riders', data)
+  return axios.post(`${apiBaseUrl}/riders`, data)
 }
 
 export async function registerCustomer(data) {
-  return axios.post('http://localhost:3000/auth/customer/register', data)
+  return axios.post(`${apiBaseUrl}/auth/customer/register`, data)
 }
 
 export async function loginCustomer(data) {
-  return axios.post('http://localhost:3000/auth/customer/login', data)
+  return axios.post(`${apiBaseUrl}/auth/customer/login`, data)
 }
 
 export async function loginWorker(data) {
-  return axios.post('http://localhost:3000/auth/worker/login', data)
+  return axios.post(`${apiBaseUrl}/auth/worker/login`, data)
 }
 
 export async function loginRider(data) {
-  return axios.post('http://localhost:3000/auth/rider/login', data)
+  return axios.post(`${apiBaseUrl}/auth/rider/login`, data)
 }
 
 export async function loginStaff(data) {
-  return axios.post('http://localhost:3000/auth/staff/login', data)
+  return axios.post(`${apiBaseUrl}/auth/staff/login`, data)
 }
 
 export async function updateProduct(data) {
@@ -57,10 +59,10 @@ export async function updateProduct(data) {
       formData.append(key, value)
     }
   })
-  return axios.put(`http://localhost:3000/products/${encodeURIComponent(productId)}`, formData)
+  return axios.put(`${apiBaseUrl}/products/${encodeURIComponent(productId)}`, formData)
 }
 
 export async function deleteProduct(data) {
   const { productId, ...productData } = data
-  return axios.delete(`http://localhost:3000/products/${encodeURIComponent(productId)}`, { data: productData })
+  return axios.delete(`${apiBaseUrl}/products/${encodeURIComponent(productId)}`, { data: productData })
 }

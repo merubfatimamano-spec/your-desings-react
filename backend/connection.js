@@ -1,20 +1,19 @@
-import dns from 'node:dns'
 import mongoose from 'mongoose'
-dns.setServers(['8.8.8.8', '1.1.1.1'])
 
+const mongoUri = 'mongodb+srv://merubfatimamano_db_user:Me12Me12@cluster0.fe603yn.mongodb.net/yourdesigns'
 
 const connectDB = async () => {
   try {
-    await mongoose.connect(
-      'mongodb+srv://merubfatimamano_db_user:Me12Me12@cluster0.fe603yn.mongodb.net/yourdesigns'
-    )
+    if (mongoUri.includes('<db_password>')) {
+      throw new Error('Replace <db_password> in connection.js with your MongoDB database password.')
+    }
 
-    console.log('MongoDB Atlas connected successfully')
+    await mongoose.connect(mongoUri)
+    console.log('MongoDB connected successfully')
   } catch (error) {
     console.error('MongoDB connection failed:', error.message)
     throw error
   }
 }
-
 
 export default connectDB

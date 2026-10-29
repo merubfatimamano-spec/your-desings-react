@@ -26,9 +26,7 @@ const updateProductSchema = z.object({
     .trim()
     .min(10, 'Description must be at least 10 characters')
     .max(500, 'Description must be at most 500 characters'),
-  productImages: z
-    .any()
-    .refine((files) => files?.length > 0, 'At least one image is required'),
+  productImages: z.any(),
 })
 
 export default function UpdateProduct() {
@@ -69,7 +67,7 @@ export default function UpdateProduct() {
         <div className="product-form-content">
           <p className="eyebrow">Inventory</p>
           <h1>Update product</h1>
-          <p className="product-form-copy">Enter the product ID and the product information to update.</p>
+          <p className="product-form-copy">Enter the product ID and the product information to update. Add images only if you want to replace the current images.</p>
 
           <form onSubmit={handleSubmit(submitProduct)} noValidate>
             <div className="product-field">
