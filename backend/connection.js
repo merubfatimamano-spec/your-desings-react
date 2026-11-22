@@ -1,6 +1,6 @@
 
 import mongoose from 'mongoose'
-const mongoUri = 'mongodb+srv://merubfatimamano_db_user:Me12Me12@cluster0.fe603yn.mongodb.net/yourdesigns?retryWrites=true&w=majority'
+const mongoUri = process.env.MONGODB_URI
 const connectDB = async () => {
   try {
     await mongoose.connect(mongoUri, {
