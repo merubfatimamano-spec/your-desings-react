@@ -27,6 +27,10 @@ import {
   registerWorker,
   updateProduct,
 } from './api.js'
+import productCategories, {
+  getProductCategoryFromSlug,
+  getProductCategorySlug,
+} from '../constants/productCategories.js'
 
 const apiBaseUrl = 'http://localhost:3000'
 
@@ -73,14 +77,24 @@ describe('frontend API requests', () => {
   it('loads products, workers, and riders from their read endpoints', async () => {
     const signal = new AbortController().signal
     await fetchProducts('WORKER-01', signal)
+    await fetchProducts(undefined, signal, 'Western Wear')
     await fetchWorkers()
     await fetchRiders()
 
     expect(axios.get.mock.calls).toEqual([
       [`${apiBaseUrl}/products`, { params: { workerId: 'WORKER-01' }, signal }],
+      [`${apiBaseUrl}/products`, { params: { category: 'Western Wear' }, signal }],
       [`${apiBaseUrl}/workers`],
       [`${apiBaseUrl}/riders`],
     ])
+  })
+
+  it('maps every product category to a unique collection route', () => {
+    const slugs = productCategories.map(getProductCategorySlug)
+
+    expect(new Set(slugs).size).toBe(productCategories.length)
+    expect(slugs.map(getProductCategoryFromSlug)).toEqual(productCategories)
+    expect(getProductCategoryFromSlug('unknown-category')).toBeUndefined()
   })
 
   it('sends product create, update, and delete requests to the matching routes', async () => {
@@ -98,6 +112,7 @@ describe('frontend API requests', () => {
     })
     await deleteProduct({
       workerId: 'WORKER-01',
+      password: 'secure-password',
       productId: 'PRODUCT-01',
       category: 'Western Wear',
     })
@@ -109,7 +124,7 @@ describe('frontend API requests', () => {
     )
     expect(axios.delete).toHaveBeenCalledWith(
       `${apiBaseUrl}/products/PRODUCT-01`,
-      { data: { workerId: 'WORKER-01', category: 'Western Wear' } },
+      { data: { workerId: 'WORKER-01', password: 'secure-password', category: 'Western Wear' } },
     )
   })
 })

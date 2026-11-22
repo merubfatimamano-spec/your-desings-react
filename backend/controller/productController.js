@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs'
 import Product from '../Models/product.js'
 import Worker from '../Models/worker.js'
 
@@ -12,7 +13,16 @@ const productCategories = [
 export async function getProducts(req, res) {
   try {
     const workerId = req.query.workerId
+    const category = req.query.category
     let productFilter = {}
+
+    if (category !== undefined) {
+      if (typeof category !== 'string' || !productCategories.includes(category)) {
+        return res.status(400).json({ message: 'Choose a valid product category.' })
+      }
+
+      productFilter.category = category
+    }
 
     if (workerId !== undefined) {
       if (typeof workerId !== 'string' || !workerId.trim()) {
@@ -26,7 +36,7 @@ export async function getProducts(req, res) {
         })
       }
 
-      productFilter = { workerId: worker.workerId }
+      productFilter.workerId = worker.workerId
     }
 
     const products = await Product.find(productFilter).sort({ _id: -1 }).lean()
@@ -216,18 +226,18 @@ export async function updateProduct(req, res) {
 }
 
 export async function deleteProduct(req, res) {
-  const { workerId, category } = req.body || {}
+  const { workerId, password, category } = req.body || {}
   const productId = req.params.productId
 
-  if ([workerId, category, productId]
+  if ([workerId, password, category, productId]
     .some((value) => typeof value !== 'string' || !value.trim())) {
-    return res.status(400).json({ message: 'Worker ID, product ID and category are required.' })
+    return res.status(400).json({ message: 'Worker ID, password, product ID and category are required.' })
   }
 
   try {
-    const worker = await Worker.findOne({ workerId: workerId.trim() }).select('workerId')
-    if (!worker) {
-      return res.status(404).json({ message: 'No such worker found. Please enter a valid worker ID.' })
+    const worker = await Worker.findOne({ workerId: workerId.trim() }).select('+password')
+    if (!worker || !(await bcrypt.compare(password, worker.password))) {
+      return res.status(401).json({ message: 'Worker credentials are incorrect.' })
     }
 
     const product = await Product.findOneAndDelete({

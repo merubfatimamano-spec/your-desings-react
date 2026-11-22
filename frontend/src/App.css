@@ -276,6 +276,69 @@ h3,
   box-shadow: 0 8px 22px #0002;
 }
 
+
+
+.category-view-button {
+  align-self: flex-start;
+  display: inline-block;
+  margin-top: 16px;
+  padding: 9px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 5px;
+  background: var(--gold);
+  color: var(--emerald);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.category-view-button:hover {
+  background: #e0bd69;
+}
+
+.category-products {
+  margin-top: 42px;
+  scroll-margin-top: 92px;
+}
+
+.category-products-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.category-products-heading h3 {
+  margin: 0;
+  color: var(--emerald);
+  font-size: 34px;
+}
+
+.category-close-button {
+  padding: 9px 14px;
+  border: 1px solid var(--emerald);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--emerald);
+  font: inherit;
+  cursor: pointer;
+}
+
+.category-close-button:hover {
+  background: var(--emerald);
+  color: #fff;
+}
+
+.category-products-state {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  background: #f3f6f1;
+  color: var(--emerald);
+}
+
 .category-card h3 {
   margin: 0 0 10px;
   color: var(--gold);

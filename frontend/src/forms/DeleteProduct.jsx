@@ -8,6 +8,7 @@ import { deleteProduct } from '../services/api.js'
 
 const deleteProductSchema = z.object({
   workerId: z.string().trim().min(1, 'Worker ID is required'),
+  password: z.string().min(1, 'Password is required'),
   productId: z
     .string()
     .trim()
@@ -33,6 +34,10 @@ export default function DeleteProduct() {
   async function submitProduct(data) {
     setNotice('')
     setSubmitError('')
+    if (!window.confirm('Are you sure you want to delete this product?')) {
+      return
+    }
+
     setIsSubmitting(true)
     try {
       const { data: result } = await deleteProduct(data)
@@ -54,7 +59,7 @@ export default function DeleteProduct() {
         <div className="product-form-content">
           <p className="eyebrow">Inventory</p>
           <h1>Delete product</h1>
-          <p className="product-form-copy">Enter your worker ID and the product details to delete your product.</p>
+          <p className="product-form-copy">Confirm your worker account and enter the product details to delete your product.</p>
 
           <form onSubmit={handleSubmit(submitProduct)} noValidate>
             <div className="product-field">
@@ -70,6 +75,23 @@ export default function DeleteProduct() {
               {errors.workerId && (
                 <span className="form-error" id="delete-worker-id-error" role="alert">
                   {errors.workerId.message}
+                </span>
+              )}
+            </div>
+            <div className="product-field">
+              <label htmlFor="delete-worker-password">Worker password</label>
+              <input
+                id="delete-worker-password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="Enter your worker password"
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? 'delete-worker-password-error' : undefined}
+                {...register('password')}
+              />
+              {errors.password && (
+                <span className="form-error" id="delete-worker-password-error" role="alert">
+                  {errors.password.message}
                 </span>
               )}
             </div>

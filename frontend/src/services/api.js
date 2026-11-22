@@ -18,9 +18,14 @@ export async function addProductAxiosFunction(data) {
   return axios.post(`${apiBaseUrl}/add_product`, data)
 }
 
-export async function fetchProducts(workerId, signal) {
+export async function fetchProducts(workerId, signal, category) {
+  const params = {
+    ...(workerId ? { workerId } : {}),
+    ...(category ? { category } : {}),
+  }
+
   return axios.get(`${apiBaseUrl}/products`, {
-    params: workerId ? { workerId } : undefined,
+    params: Object.keys(params).length ? params : undefined,
     signal,
   })
 }

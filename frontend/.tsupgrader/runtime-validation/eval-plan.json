@@ -33,6 +33,16 @@
       "timeoutSeconds": 120
     },
     {
+      "name": "category-route-serves",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["run", "dev", "--", "--host", "127.0.0.1", "--strictPort"],
+      "url": "http://127.0.0.1:5173/collections/women-wear",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    },
+    {
       "name": "admin-login-route-serves",
       "kind": "http-probe",
       "startCommand": "npm",

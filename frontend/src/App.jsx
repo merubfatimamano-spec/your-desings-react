@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import HowItWorks from './components/HowItWorks.jsx'
@@ -20,6 +20,16 @@ import WorkerProductList from './forms/WorkerProductList.jsx'
 import RiderLogin from './forms/RiderLogin.jsx'
 import AdminSite from './forms/AdminSite.jsx'
 import AdminView from './forms/AdminView.jsx'
+import productCategories, { getProductCategorySlug } from './constants/productCategories.js'
+import CategoryPage from './pages/CategoryPage.jsx'
+
+const categoryImages = {
+  'Women Wear': 'https://images.unsplash.com/photo-1708534419572-6e6614a53ca1?auto=format&fit=crop&w=900&q=80',
+  'Hand Embroidery': 'https://plus.unsplash.com/premium_photo-1677355760435-8c1f1d81edc5?auto=format&fit=crop&w=900&q=80',
+  'Men’s Wear': 'https://plus.unsplash.com/premium_photo-1691030255948-0276ee6f711e?auto=format&fit=crop&w=900&q=80',
+  'Western Wear': 'https://images.unsplash.com/photo-1490114538077-0a7f8cb49891?auto=format&fit=crop&w=900&q=80',
+  'Bridal and Groom': 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=900&q=80',
+}
 
 function LandingPage() {
   return (
@@ -36,41 +46,23 @@ function LandingPage() {
               design to life.
             </p>
             <div className="category-list">
-              <article
-                className="category-card"
-                style={{ backgroundImage: "linear-gradient(0deg, #000c, #0002), url('https://images.unsplash.com/photo-1708534419572-6e6614a53ca1?auto=format&fit=crop&w=900&q=80')" }}
-              >
-                <h3>Women Wear</h3>
-                <p>Traditional styles made to fit your choice.</p>
-              </article>
-              <article
-                className="category-card"
-                style={{ backgroundImage: "linear-gradient(0deg, #000c, #0002), url('https://plus.unsplash.com/premium_photo-1677355760435-8c1f1d81edc5?auto=format&fit=crop&w=900&q=80')" }}
-              >
-                <h3>Hand Embroidery</h3>
-                <p>Beautiful hand-embroidered details for your outfit.</p>
-              </article>
-              <article
-                className="category-card"
-                style={{ backgroundImage: "linear-gradient(0deg, #000c, #0002), url('https://plus.unsplash.com/premium_photo-1691030255948-0276ee6f711e?auto=format&fit=crop&w=900&q=80')" }}
-              >
-                <h3>Men’s Wear</h3>
-                <p>Traditional Pakistani styles for men and boys.</p>
-              </article>
-              <article
-                className="category-card"
-                style={{ backgroundImage: "linear-gradient(0deg, #000c, #0002), url('https://images.unsplash.com/photo-1490114538077-0a7f8cb49891?auto=format&fit=crop&w=900&q=80')" }}
-              >
-                <h3>Western wear</h3>
-                <p>Everyday and occasion wear designed by you.</p>
-              </article>
-              <article
-                className="category-card"
-                style={{ backgroundImage: "linear-gradient(0deg, #000c, #0002), url('https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=900&q=80')" }}
-              >
-                <h3>Bridal and groom</h3>
-                <p>Special designs for your most important days.</p>
-              </article>
+              {productCategories.map((category) => {
+                return (
+                  <article
+                    className="category-card"
+                    key={category}
+                    style={{ backgroundImage: `linear-gradient(0deg, #000c, #0002), url('${categoryImages[category]}')` }}
+                  >
+                    <h3>{category}</h3>
+                    <Link
+                      className="category-view-button"
+                      to={`/collections/${getProductCategorySlug(category)}`}
+                    >
+                      View Products
+                    </Link>
+                  </article>
+                )
+              })}
             </div>
           </div>
         </section>
@@ -90,6 +82,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/collections/:categorySlug" element={<CategoryPage />} />
       <Route path="/customer" element={<UserLogin />} />
       <Route path="/admin" element={<AdminSite />} />
       <Route path="/admin/view" element={<Navigate to="/admin/view/products" replace />} />
