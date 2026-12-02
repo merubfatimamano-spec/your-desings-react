@@ -1,6 +1,19 @@
+
 import axios from 'axios'
 
 const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
+
+const api = axios.create()
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token')
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+
+  return config
+})
 
 export function getApiErrorMessage(error, fallback) {
   if (error?.response?.data?.message) {
@@ -15,7 +28,7 @@ export function getApiErrorMessage(error, fallback) {
 }
 
 export async function addProductAxiosFunction(data) {
-  return axios.post(`${apiBaseUrl}/add_product`, data)
+  return api.post(`${apiBaseUrl}/add_product`, data)
 }
 
 export async function fetchProducts(workerId, signal, category) {
@@ -24,51 +37,52 @@ export async function fetchProducts(workerId, signal, category) {
     ...(category ? { category } : {}),
   }
 
-  return axios.get(`${apiBaseUrl}/products`, {
+  return api.get(`${apiBaseUrl}/products`, {
     params: Object.keys(params).length ? params : undefined,
     signal,
   })
 }
 
 export async function fetchWorkers() {
-  return axios.get(`${apiBaseUrl}/workers`)
+  return api.get(`${apiBaseUrl}/workers`)
 }
 
 export async function fetchRiders() {
-  return axios.get(`${apiBaseUrl}/riders`)
+  return api.get(`${apiBaseUrl}/riders`)
 }
 
 export async function registerWorker(data) {
-  return axios.post(`${apiBaseUrl}/workers`, data)
+  return api.post(`${apiBaseUrl}/workers`, data)
 }
 
 export async function registerRider(data) {
-  return axios.post(`${apiBaseUrl}/riders`, data)
+  return api.post(`${apiBaseUrl}/riders`, data)
 }
 
 export async function registerCustomer(data) {
-  return axios.post(`${apiBaseUrl}/auth/customer/register`, data)
+  return api.post(`${apiBaseUrl}/auth/customer/register`, data)
 }
 
 export async function loginCustomer(data) {
-  return axios.post(`${apiBaseUrl}/auth/customer/login`, data)
+  return api.post(`${apiBaseUrl}/auth/customer/login`, data)
 }
 
 export async function loginWorker(data) {
-  return axios.post(`${apiBaseUrl}/auth/worker/login`, data)
+  return api.post(`${apiBaseUrl}/auth/worker/login`, data)
 }
 
 export async function loginRider(data) {
-  return axios.post(`${apiBaseUrl}/auth/rider/login`, data)
+  return api.post(`${apiBaseUrl}/auth/rider/login`, data)
 }
 
 export async function loginStaff(data) {
-  return axios.post(`${apiBaseUrl}/auth/staff/login`, data)
+  return api.post(`${apiBaseUrl}/auth/staff/login`, data)
 }
 
 export async function updateProduct(data) {
-  const { productId, ...productData } = data
+  const { productId, workerId, ...productData } = data
   const formData = new FormData()
+
   Object.entries(productData).forEach(([key, value]) => {
     if (key === 'productImages') {
       Array.from(value || []).forEach((image) => formData.append('productImages', image))
@@ -76,10 +90,14 @@ export async function updateProduct(data) {
       formData.append(key, value)
     }
   })
-  return axios.put(`${apiBaseUrl}/products/${encodeURIComponent(productId)}`, formData)
+
+  return api.put(`${apiBaseUrl}/products/${encodeURIComponent(productId)}`, formData)
 }
 
 export async function deleteProduct(data) {
-  const { productId, ...productData } = data
-  return axios.delete(`${apiBaseUrl}/products/${encodeURIComponent(productId)}`, { data: productData })
+  const { productId, category } = data
+
+  return api.delete(`${apiBaseUrl}/products/${encodeURIComponent(productId)}`, {
+    data: { category },
+  })
 }

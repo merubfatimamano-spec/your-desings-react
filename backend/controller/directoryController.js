@@ -41,7 +41,8 @@ export async function registerWorker(req, res) {
   }
 
   try {
-    const passwordHash = await bcrypt.hash(password, 10)
+    // Worker password ko hash karke database mein save karte hain.
+    const passwordHash = await bcrypt.hash(password, 12)
     const worker = await Worker.create({
       workerId: workerId.trim(),
       name: name.trim(),
@@ -113,7 +114,8 @@ export async function registerRider(req, res) {
   }
 
   try {
-    const passwordHash = await bcrypt.hash(password, 10)
+    // Rider password ko hash karke database mein save karte hain.
+    const passwordHash = await bcrypt.hash(password, 12)
     const rider = await Rider.create({
       riderId: riderId.trim(),
       name: name.trim(),

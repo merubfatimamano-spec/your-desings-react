@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -57,6 +58,9 @@ export default function CredentialLogin({ eyebrow, title, description, fields, v
         securityCode: values.securityCode,
         password: values.password,
       })
+
+      localStorage.setItem('token', result.token)
+
       navigate('/login/success', {
         replace: true,
         state: { authenticated: true, role: result.account.role },

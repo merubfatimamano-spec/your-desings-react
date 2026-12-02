@@ -60,7 +60,8 @@ const demoStaffAccounts = [
 try {
   await connectDB()
 
-  const passwordHash = await bcrypt.hash(demoPassword, 10)
+  // Demo account ka password bhi hash karke save hota hai.
+  const passwordHash = await bcrypt.hash(demoPassword, 12)
 
   for (const account of demoStaffAccounts) {
     const { securityCode, ...accountFields } = account

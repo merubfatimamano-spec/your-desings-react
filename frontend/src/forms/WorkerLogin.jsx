@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -79,7 +80,10 @@ export default function WorkerLogin() {
     }
     setIsSubmitting(true)
     try {
-      await loginWorker(data)
+      const { data: result } = await loginWorker(data)
+
+      localStorage.setItem('token', result.token)
+
       navigate('/login/success', {
         replace: true,
         state: { authenticated: true, role: 'worker' },

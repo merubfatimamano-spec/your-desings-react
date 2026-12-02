@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs'
+
 import Product from '../Models/product.js'
 import Worker from '../Models/worker.js'
 
@@ -61,16 +61,21 @@ export async function getProducts(req, res) {
 export async function productController(req, res) {
   try {
     const {
-      workerId,
       productId,
       category,
       productName,
       price,
       availableQuantity,
       productDescription,
-    } = req.body
+    } = req.body || {}
 
-    const textFields = { workerId, productId, category, productName, productDescription }
+    const workerId = req.user.workerId
+
+    if (typeof workerId !== 'string' || !workerId.trim()) {
+      return res.status(401).json({ message: 'Worker authentication is invalid.' })
+    }
+
+    const textFields = { productId, category, productName, productDescription }
     const invalidTextField = Object.entries(textFields).find(
       ([, value]) => typeof value !== 'string' || !value.trim()
     )
@@ -127,7 +132,7 @@ export async function productController(req, res) {
     }
 
     const product = await Product.create({
-      workerId: workerId.trim(),
+      workerId: worker.workerId,
       productId: productId.trim(),
       category: category.trim(),
       productName: productName.trim(),
@@ -163,10 +168,15 @@ export async function productController(req, res) {
 }
 
 export async function updateProduct(req, res) {
-  const { workerId, category, productName, price, availableQuantity, productDescription } = req.body || {}
+  const { category, productName, price, availableQuantity, productDescription } = req.body || {}
+  const workerId = req.user.workerId
   const productId = req.params.productId
 
-  if ([workerId, category, productName, productDescription, productId]
+  if (typeof workerId !== 'string' || !workerId.trim()) {
+    return res.status(401).json({ message: 'Worker authentication is invalid.' })
+  }
+
+  if ([category, productName, productDescription, productId]
     .some((value) => typeof value !== 'string' || !value.trim())) {
     return res.status(400).json({ message: 'Complete all required product fields.' })
   }
@@ -201,12 +211,13 @@ export async function updateProduct(req, res) {
       availableQuantity: numericQuantity,
       productDescription: productDescription.trim(),
     }
+
     if (req.files?.length) {
       changes.productImages = req.files.map((file) => file.filename)
     }
 
     const product = await Product.findOneAndUpdate(
-      { productId: productId.trim(), workerId: workerId.trim() },
+      { productId: productId.trim(), workerId: worker.workerId },
       changes,
       { new: true, runValidators: true },
     )
@@ -226,20 +237,24 @@ export async function updateProduct(req, res) {
 }
 
 export async function deleteProduct(req, res) {
-  const { workerId, password, category } = req.body || {}
+  const { category } = req.body || {}
+  const workerId = req.user.workerId
   const productId = req.params.productId
 
-  if ([workerId, password, category, productId]
+  if (typeof workerId !== 'string' || !workerId.trim()) {
+    return res.status(401).json({ message: 'Worker authentication is invalid.' })
+  }
+
+  if ([category, productId]
     .some((value) => typeof value !== 'string' || !value.trim())) {
-    return res.status(400).json({ message: 'Worker ID, password, product ID and category are required.' })
+    return res.status(400).json({ message: 'Product ID and category are required.' })
+  }
+
+  if (!productCategories.includes(category.trim())) {
+    return res.status(400).json({ message: 'Choose a valid product category.' })
   }
 
   try {
-    const worker = await Worker.findOne({ workerId: workerId.trim() }).select('+password')
-    if (!worker || !(await bcrypt.compare(password, worker.password))) {
-      return res.status(401).json({ message: 'Worker credentials are incorrect.' })
-    }
-
     const product = await Product.findOneAndDelete({
       productId: productId.trim(),
       workerId: workerId.trim(),

@@ -1,8 +1,12 @@
 import bcrypt from 'bcryptjs'
+
 import Customer from '../Models/customer.js'
 import Rider from '../Models/rider.js'
 import StaffAccount from '../Models/staffAccount.js'
 import Worker from '../Models/worker.js'
+import { signAccessToken } from '../utils/tokens.js'
+
+const BCRYPT_COST = 12
 
 const staffRoles = [
   'admin',
@@ -38,18 +42,23 @@ export async function registerCustomer(req, res) {
   }
 
   try {
+    // Registration par password hash karke save hota hai.
     const customer = await Customer.create({
       name: name.trim(),
       phone: phone.trim(),
       address: address.trim(),
       preferredCategory,
       email: email.trim(),
-      password: await bcrypt.hash(password, 10),
+      password: await bcrypt.hash(password, BCRYPT_COST),
     })
 
     return res.status(201).json({
       message: 'Account created successfully. You can now sign in.',
-      customer: { id: customer._id, name: customer.name, email: customer.email },
+      customer: {
+        id: customer._id,
+        name: customer.name,
+        email: customer.email,
+      },
     })
   } catch (error) {
     if (error.code === 11000) {
@@ -73,14 +82,26 @@ export async function loginCustomer(req, res) {
   }
 
   try {
-    const customer = await Customer.findOne({ email: email.trim().toLowerCase() }).select('+password')
+    const customer = await Customer.findOne({
+      email: email.trim().toLowerCase(),
+    }).select('+password')
+
+    // Login par password hash se compare hota hai.
     if (!customer || !(await bcrypt.compare(password, customer.password))) {
       return res.status(401).json({ message: 'Email or password is incorrect.' })
     }
 
+    // Sahi credentials par JWT token generate hota hai.
+    const token = signAccessToken(customer, 'customer')
+
     return res.status(200).json({
       message: 'Signed in successfully.',
-      customer: { id: customer._id, name: customer.name, email: customer.email },
+      token,
+      customer: {
+        id: customer._id,
+        name: customer.name,
+        email: customer.email,
+      },
     })
   } catch (error) {
     console.error('Customer sign-in error:', error.message)
@@ -102,13 +123,21 @@ export async function loginWorker(req, res) {
       category,
     }).select('+password')
 
+    // Login par password hash se compare hota hai.
     if (!worker || !(await bcrypt.compare(password, worker.password))) {
       return res.status(401).json({ message: 'Worker credentials are incorrect.' })
     }
 
+    // Worker ID token mein protected product routes ke liye rehti hai.
+    const token = signAccessToken(worker, 'worker')
+
     return res.status(200).json({
       message: 'Signed in successfully.',
-      worker: { workerId: worker.workerId, name: worker.name },
+      token,
+      worker: {
+        workerId: worker.workerId,
+        name: worker.name,
+      },
     })
   } catch (error) {
     console.error('Worker sign-in error:', error.message)
@@ -131,13 +160,21 @@ export async function loginRider(req, res) {
       vehicleType,
     }).select('+password')
 
+    // Login par password hash se compare hota hai.
     if (!rider || !(await bcrypt.compare(password, rider.password))) {
       return res.status(401).json({ message: 'Rider credentials are incorrect.' })
     }
 
+    // Sahi credentials par JWT token generate hota hai.
+    const token = signAccessToken(rider, 'rider')
+
     return res.status(200).json({
       message: 'Signed in successfully.',
-      rider: { riderId: rider.riderId, name: rider.name },
+      token,
+      rider: {
+        riderId: rider.riderId,
+        name: rider.name,
+      },
     })
   } catch (error) {
     console.error('Rider sign-in error:', error.message)
@@ -146,10 +183,24 @@ export async function loginRider(req, res) {
 }
 
 export async function loginStaff(req, res) {
-  const { role, identifierField, identifier, email, phone, extraField, extraValue, securityCode, password } = req.body || {}
+  const {
+    role,
+    identifierField,
+    identifier,
+    email,
+    phone,
+    extraField,
+    extraValue,
+    securityCode,
+    password,
+  } = req.body || {}
 
-  if (!staffRoles.includes(role) ||
-      [identifierField, identifier, email, password].some((value) => typeof value !== 'string' || !value.trim())) {
+  if (
+    !staffRoles.includes(role) ||
+    [identifierField, identifier, email, password].some(
+      (value) => typeof value !== 'string' || !value.trim()
+    )
+  ) {
     return res.status(400).json({ message: 'Complete all required sign-in fields.' })
   }
 
@@ -164,7 +215,9 @@ export async function loginStaff(req, res) {
       extraValue: extraValue || '',
     }).select('+password +securityCodeHash')
 
+    // Login par password hash se compare hota hai.
     const passwordMatches = staff && await bcrypt.compare(password, staff.password)
+
     const codeMatches = role !== 'admin' || (
       staff?.securityCodeHash &&
       typeof securityCode === 'string' &&
@@ -175,9 +228,16 @@ export async function loginStaff(req, res) {
       return res.status(401).json({ message: 'Sign-in details are incorrect.' })
     }
 
+    // Sahi credentials par JWT token generate hota hai.
+    const token = signAccessToken(staff)
+
     return res.status(200).json({
       message: 'Signed in successfully.',
-      account: { role: staff.role, identifier: staff.identifier },
+      token,
+      account: {
+        role: staff.role,
+        identifier: staff.identifier,
+      },
     })
   } catch (error) {
     console.error('Staff sign-in error:', error.message)

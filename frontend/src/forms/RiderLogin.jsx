@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -57,6 +58,9 @@ export default function RiderLogin() {
       setIsSubmitting(true)
       try {
         const { data: result } = await loginRider(data)
+
+        localStorage.setItem('token', result.token)
+
         navigate('/login/success', {
           replace: true,
           state: { authenticated: true, role: 'rider', name: result.rider?.name },
