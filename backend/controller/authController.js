@@ -236,6 +236,7 @@ export async function loginStaff(req, res) {
       token,
       account: {
         role: staff.role,
+        name: staff.name || staff.identifier,
         identifier: staff.identifier,
       },
     })

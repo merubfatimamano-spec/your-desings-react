@@ -10,7 +10,8 @@ const staffRoles = [
 ]
 
 const staffAccountSchema = new mongoose.Schema({
-  role: { type: String, required: true, enum: staffRoles },
+  role: { type: String, required: true, enum: staffRoles, unique: true },
+  name: { type: String, required: true, trim: true },
   identifierField: { type: String, required: true, trim: true },
   identifier: { type: String, required: true, trim: true },
   email: { type: String, required: true, trim: true, lowercase: true },

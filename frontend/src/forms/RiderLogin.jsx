@@ -1,10 +1,11 @@
 
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
 import { getApiErrorMessage, loginRider, registerRider } from '../services/api.js'
+import { UserContext } from '../contexts/UserContext.jsx'
 
 const vehicleTypes = [
   { value: 'motorcycle', label: 'Motorcycle' },
@@ -26,6 +27,7 @@ const registerSchema = loginSchema.extend({
 })
 
 export default function RiderLogin() {
+  const { signIn } = useContext(UserContext)
   const navigate = useNavigate()
   const [isRegister, setIsRegister] = useState(false)
   const [notice, setNotice] = useState('')
@@ -59,11 +61,11 @@ export default function RiderLogin() {
       try {
         const { data: result } = await loginRider(data)
 
-        localStorage.setItem('token', result.token)
+        signIn({ name: result.rider.name, role: 'rider' }, result.token)
 
         navigate('/login/success', {
           replace: true,
-          state: { authenticated: true, role: 'rider', name: result.rider?.name },
+          state: { role: 'rider' },
         })
       } catch (error) {
         setSubmitError(getApiErrorMessage(error, 'Unable to sign in.'))

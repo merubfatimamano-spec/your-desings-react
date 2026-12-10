@@ -1,10 +1,11 @@
 
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
 import { getApiErrorMessage, loginWorker, registerWorker } from '../services/api.js'
+import { UserContext } from '../contexts/UserContext.jsx'
 
 const categories = ['Tailoring', 'Embroidery', 'Design', 'Other']
 
@@ -37,6 +38,7 @@ function Field({ id, label, error, children }) {
 }
 
 export default function WorkerLogin() {
+  const { signIn } = useContext(UserContext)
   const [mode, setMode] = useState('login')
   const [notice, setNotice] = useState('')
   const [submitError, setSubmitError] = useState('')
@@ -82,11 +84,15 @@ export default function WorkerLogin() {
     try {
       const { data: result } = await loginWorker(data)
 
-      localStorage.setItem('token', result.token)
+      signIn({
+        name: result.worker.name,
+        role: 'worker',
+        workerId: result.worker.workerId,
+      }, result.token)
 
       navigate('/login/success', {
         replace: true,
-        state: { authenticated: true, role: 'worker' },
+        state: { role: 'worker' },
       })
     } catch (error) {
       setSubmitError(getApiErrorMessage(error, 'Unable to sign in.'))

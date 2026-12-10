@@ -1,12 +1,14 @@
 
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
 import { getApiErrorMessage, loginStaff } from '../services/api.js'
+import { UserContext } from '../contexts/UserContext.jsx'
 
 export default function CredentialLogin({ eyebrow, title, description, fields, variant, role }) {
+  const { signIn } = useContext(UserContext)
   const [submitError, setSubmitError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const navigate = useNavigate()
@@ -59,11 +61,14 @@ export default function CredentialLogin({ eyebrow, title, description, fields, v
         password: values.password,
       })
 
-      localStorage.setItem('token', result.token)
+      signIn({
+        name: result.account.name,
+        role: result.account.role,
+      }, result.token)
 
       navigate('/login/success', {
         replace: true,
-        state: { authenticated: true, role: result.account.role },
+        state: { role: result.account.role },
       })
     } catch (error) {
       setSubmitError(getApiErrorMessage(error, 'Unable to sign in.'))
